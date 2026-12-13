@@ -1,17 +1,183 @@
 <!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FRAMEFLOW</title>
 <style>
-body{margin:0;background:#0f1014;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;text-align:center}
-h1{font-size:34px;letter-spacing:2px}
-h1 b{color:#ff4f81}
-</style>
-</head>
-<body>
-<h1>FRAME<b>FLOW</b></h1>
-<p>Mera pehla app chal gaya! 🎉</p>
-</body>
-</html>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0f1014;color:#f2f3f7;overflow:hidden}
+button{background:none;border:0;color:inherit;font-size:12px}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.scr.on{display:flex}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px}
+.logo{font-weight:800;letter-spacing:1px;font-size:20px}.logo b{color:#ff4f81}
+.exp{background:#ff4f81;color:#fff;border-radius:16px;padding:8px 16px;font-weight:700}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px}
+.tile{border-radius:16px;padding:16px 12px;text-align:left;font-weight:700;font-size:15px;min-height:100px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff}.tile small{font-weight:400;font-size:11px}
+.sec{padding:10px 14px;font-size:13px;opacity:.7}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px}.tools div{background:#1a1c23;border-radius:12px;padding:12px 4px;text-align:center;font-size:11px}.tools i{display:block;font-size:20px;font-style:normal;margin-bottom:4px}
+#sw{display:flex;justify-content:center;background:#000;padding:6px 0;flex:1;min-height:0}
+#stage{height:100%;max-height:48vh;aspect-ratio:9/16;position:relative;overflow:hidden;background:linear-gradient(160deg,#2b5876,#4e4376 55%,#c471ed)}
+#mw{position:absolute;inset:0}#mw img,#mw video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#caps{position:absolute;left:0;right:0;bottom:16%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 8px;touch-action:none}
+.line{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:2px 4px}
+.w{display:inline-block;border-radius:6px;padding:0 2px;user-select:none;-webkit-user-select:none}.w.sel{outline:2px solid #ff4f81}
+.w .in{display:inline-block;font-size:20px;line-height:1.25}
+.ios .in{font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.45);color:#fff}
+.ios .on .in{background:#ffd24a;color:#111!important;border-radius:8px;padding:0 6px}
+.nor .in{font-weight:700;color:#fff;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000}
+.reel .w:not(.on):not(.past){opacity:.12}
+.ctl{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:11px}
+#play{width:36px;height:36px;border-radius:50%;background:#fff;color:#000;font-size:15px;flex:none}
+#seek{flex:1;accent-color:#ff4f81}
+.bar{display:flex;overflow-x:auto;gap:4px;padding:8px 6px;border-top:1px solid #23252d}.bar button{flex:0 0 68px;padding:6px 0;text-align:center}.bar i{display:block;font-style:normal;font-size:21px;margin-bottom:3px}.bar .hot{color:#ff4f81}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:52%;background:#16181f;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .25s;display:flex;flex-direction:column;z-index:5;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -8px 30px rgba(0,0,0,.5)}.sheet.on{transform:none}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-weight:700;font-size:14px}
+.sb{padding:0 14px 14px;overflow-y:auto;flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chip{background:#23262f;border-radius:16px;padding:8px 13px;font-size:12px}.chip.on{background:#ff4f81;color:#fff}
+.lbl{font-size:11px;opacity:.65;margin:8px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.card{background:#23262f;border-radius:10px;aspect-ratio:1;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;border:2px solid transparent}.card.on{border-color:#ff4f81}
+.card span{position:absolute;bottom:2px;font-size:8px;text-shadow:0 0 3px #000}
+.card .pv{position:absolute;inset:0;background:linear-gradient(135deg,#f6d365,#fda085 40%,#5f72bd 70%,#9b23ea);background-size:cover}
+.card .pv.im{background-size:cover;background-position:center}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid #fff3}
+textarea,input[type=text]{width:100%;background:#23262f;color:#fff;border:0;border-radius:8px;padding:9px;font-size:14px}
+.file{display:inline-block;background:#23262f;border-radius:10px;padding:11px 14px;font-size:13px;margin:0 6px 8px 0}
+#toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#000c;padding:7px 13px;border-radius:14px;font-size:12px;opacity:0;transition:.3s;z-index:9;pointer-events:none}
+@keyframes a0{0%{transform:scale(0)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes a1{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes a2{from{opacity:0}to{opacity:1}}
+@keyframes a3{from{transform:scale(3);opacity:0}to{transform:none;opacity:1}}
+@keyframes a4{0%{transform:translateY(-40px)}50%{transform:translateY(0)}70%{transform:translateY(-12px)}100%{transform:none}}
+@keyframes a5{from{transform:rotateX(90deg)}to{transform:none}}
+@keyframes a6{from{filter:blur(10px);opacity:0}to{filter:none;opacity:1}}
+@keyframes a7{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes a8{from{transform:rotate(-360deg) scale(0)}to{transform:none}}
+@keyframes a9{from{transform:translateY(-60px) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes a10{0%{transform:translate(3px,-2px);filter:hue-rotate(90deg)}30%{transform:translate(-3px,2px)}60%{transform:translate(2px,1px);filter:hue-rotate(-60deg)}100%{transform:none;filter:none}}
+@keyframes a11{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.s0 .in{color:#39ff14!important;text-shadow:0 0 10px #39ff14}.s1 .in{font-weight:900;font-family:Impact,sans-serif}
+.s2 .in{color:#ffb86b!important;font-family:Georgia,serif;font-style:italic}.s3 .in{color:#fff}
+.s4 .in{color:#ff6a00!important;text-shadow:0 0 12px #f00}.s5 .in{color:#9be7ff!important;text-shadow:0 0 10px #0af}
+.s6 .in{color:#ffd24a!important;font-family:Georgia,serif;font-weight:700}.s7 .in{font-family:"Comic Sans MS",cursive;-webkit-text-stroke:1px #000}
+.s8 .in{color:#0f0!important;font-family:ui-monospace,monospace;background:#000a;padding:0 4px}.s9 .in{color:#ffb3d9!important}
+</style></head><body>
+<div id="toast"></div>
+<div class="scr on" id="home">
+ <div class="top"><div class="logo">FRAME<b>FLOW</b></div></div>
+ <div class="tiles">
+  <button class="tile" style="background:linear-gradient(135deg,#ff4f81,#ff8a5c)" onclick="openEd('edit','media')">🎬 VIDEO<small>Naya video project</small></button>
+  <button class="tile" style="background:linear-gradient(135deg,#5f72bd,#9b23ea)" onclick="openEd('reel','media')">✨ TYPOGRAPHY REELS<small>Image + audio + text</small></button>
+  <button class="tile" style="background:linear-gradient(135deg,#11998e,#38ef7d)" onclick="openEd('edit','cap')">💬 AUTO CAPTIONS<small>Hindi · English · Hinglish</small></button>
+  <button class="tile" style="background:linear-gradient(135deg,#f7971e,#ffd200);color:#222" onclick="openEd('edit','fx')">🎞 EFFECTS<small>120 image effects</small></button>
+ </div>
+ <div class="sec">Tools</div>
+ <div class="tools"><div><i>✂️</i>Trim</div><div><i>🎵</i>Music</div><div><i>🎞</i>Effects</div><div><i>🔲</i>Canvas</div><div><i>⚡</i>Speed</div><div><i>🎨</i>Filters</div><div><i>🔊</i>Voice</div><div><i>➕</i>More</div></div>
+</div>
+<div class="scr" id="ed">
+ <div class="top"><button onclick="goHome()" style="font-size:22px">✕</button><span style="font-size:12px;opacity:.7">1080p</span><button class="exp" onclick="toast('Export agle step mein aayega')">Export</button></div>
+ <div id="sw"><div id="stage"><div id="mw"><video id="vid" playsinline></video><img id="bg" alt=""></div><div id="caps" class="ios"></div></div></div>
+ <div class="ctl"><button id="play" onclick="togglePlay()">⏸</button><input type="range" id="seek" min="0" max="1000" value="0" oninput="seekTo(this.value)"><span id="tm">0:00</span></div>
+ <div class="bar">
+  <button class="hot" onclick="sheet('media')"><i>📂</i>Media</button>
+  <button class="hot" onclick="sheet('cap')"><i>💬</i>Captions</button>
+  <button class="hot" onclick="sheet('tpl')"><i>✨</i>Templates</button>
+  <button class="hot" onclick="sheet('fx')"><i>🎞</i>Effects</button>
+  <button class="hot" onclick="sheet('txt')"><i>✍️</i>Edit text</button>
+  <button onclick="toast('Trim jald aayega')"><i>✂️</i>Trim</button>
+  <button onclick="toast('Music jald aayega')"><i>🎵</i>Music</button>
+ </div>
+ <div class="sheet" id="sh-media"><div class="sh">Media chuno<button onclick="sheet()">✕</button></div><div class="sb">
+  <label class="file">🎬 Video chuno<input type="file" accept="video/*" hidden onchange="setVid(this)"></label>
+  <label class="file">🖼 Image chuno<input type="file" accept="image/*" hidden onchange="setImg(this)"></label>
+  <label class="file">🎵 Audio chuno<input type="file" accept="audio/*" hidden onchange="setAud(this)"></label>
+  <div class="lbl" id="mi">Abhi kuch nahi chuna. Demo background dikh raha hai.</div></div></div>
+ <div class="sheet" id="sh-cap"><div class="sh">Auto Captions<button onclick="sheet()">✕</button></div><div class="sb">
+  <div class="lbl">Language</div><div class="chips" id="langs"></div>
+  <div class="lbl">Caption style</div><div class="chips" id="styles"></div>
+  <div class="lbl">Caption text (type ya paste karo)</div><textarea id="gt" rows="3"></textarea>
+  <button class="exp" style="width:100%;margin:8px 0" onclick="gen()">Captions banao</button>
+  <div class="lbl">Select karo</div><div class="chips" id="selmode"></div>
+  <div class="lbl" style="color:#ffd24a" id="selinfo">Video par word dabao. Select hua word drag karke sirf wahi hilega.</div>
+  <div class="lbl">Font</div><div class="chips" id="fonts"></div>
+  <div class="lbl">Style</div><div class="chips"><button class="chip" onclick="sty('b')">Bold</button><button class="chip" onclick="sty('hl')">Highlight</button><button class="chip" onclick="sty('reset')">Position reset</button></div>
+  <div class="lbl">Color</div><div class="chips" id="cols"></div></div></div>
+ <div class="sheet" id="sh-tpl"><div class="sh"><span>Text animations <small id="tcount"></small></span><button onclick="sheet()">✕</button></div><div class="sb"><div class="grid" id="tgrid"></div></div></div>
+ <div class="sheet" id="sh-fx"><div class="sh"><span>Image effects <small id="fcount"></small></span><button onclick="sheet()">✕</button></div><div class="sb"><div class="grid" id="fgrid"></div></div></div>
+ <div class="sheet" id="sh-txt"><div class="sh">Text sudharo / jodo<button onclick="sheet()">✕</button></div><div class="sb">
+  <div class="lbl">Text theek karo (1 line = 3 words)</div><textarea id="ta" rows="4" oninput="editText()"></textarea>
+  <div class="lbl">Naya caption jodo</div><input type="text" id="man" placeholder="Yahan likho"><button class="exp" style="margin-top:8px" onclick="addMan()">Jodo</button></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const TXT={Hindi:"आज का दिन बहुत खास है मेरे दोस्त",English:"Today is a really special day my friend",Hinglish:"Aaj ka din bahut special hai yaar"};
+const EMO=["🔥","✨","😍","🎉"];
+const FONTS={Sans:"system-ui",Serif:"Georgia,serif",Mono:"ui-monospace,monospace",Script:"'Comic Sans MS',cursive",Impact:"Impact,sans-serif"};
+const COLS=["#ffffff","#ffd24a","#ff4f81","#39ff14","#00cfff","#ff6a00","#c471ed"];
+const ANIM=["Pop","Slide Up","Fade","Zoom","Bounce","Flip","Blur In","Shake","Spin","Drop","Glitch","Wave"];
+const STY=["Neon","Bold","Retro","Clean","Fire","Ice","Gold","Comic","Mono","Pastel"];
+const FXB=[["Original",""],["Vivid","saturate(1.7)"],["Mono","grayscale(1)"],["Sepia","sepia(.9)"],["Warm","sepia(.4) saturate(1.4)"],["Cool","saturate(1.2) hue-rotate(160deg)"],["Noir","grayscale(1) contrast(1.5)"],["Fade","contrast(.8) brightness(1.2) saturate(.7)"],["Dream","blur(.6px) brightness(1.1) saturate(1.3)"],["Pop","contrast(1.3) saturate(1.5)"]];
+const vid=$("vid");
+let S={mode:"edit",lang:"Hinglish",style:"ios",sel:"word",lines:[],act:-1,play:true,tpl:null,picked:new Set(),aud:null,dur:8,t:0,tot:0,hasVid:false,img:""};
+function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1500)}
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id))}
+function sheet(n){document.querySelectorAll(".sheet").forEach(s=>s.classList.toggle("on",!!n&&s.id==="sh-"+n))}
+function goHome(){sheet();show("home")}
+function openEd(m,sh){S.mode=m;show("ed");if(!S.lines.length)gen(true);if(m==="reel"&&!S.tpl)S.tpl={a:0,s:0};render();sheet(sh)}
+function mk(t){return{t,dx:0,dy:0,font:"Sans",b:false,hl:false,col:null}}
+function gen(q){const ws=($("gt").value.trim()||TXT[S.lang]).split(/\s+/);const L=[];for(let i=0;i<ws.length;i+=3){const ln=ws.slice(i,i+3).map(mk);if(S.style==="ios")ln[ln.length-1].e=EMO[(i/3)%4];L.push(ln)}S.lines=L;S.picked.clear();render();syncTa();if(!q)toast("Captions ban gaye")}
+function render(){const c=$("caps");c.className=(S.style==="ios"?"ios":"nor")+(S.mode==="reel"?" reel":"");c.innerHTML="";let n=0;
+ S.lines.forEach((ln,li)=>{const L=document.createElement("div");L.className="line";
+  ln.forEach((w,wi)=>{const id=li+"-"+wi;const o=document.createElement("span");o.className="w"+(S.picked.has(id)?" sel":"");o.dataset.id=id;o.dataset.n=n++;
+   o.style.transform=`translate(${w.dx}px,${w.dy}px)`;
+   const i=document.createElement("i");i.className="in "+(S.tpl?"s"+S.tpl.s:"");i.textContent=w.t+(w.e&&S.style==="ios"?" "+w.e:"");
+   i.style.fontFamily=FONTS[w.font];if(w.b)i.style.fontWeight=900;if(w.col)i.style.color=w.col;
+   if(w.hl){i.style.background="#ffd24a";i.style.color="#111";i.style.borderRadius="6px";i.style.padding="0 5px"}
+   o.appendChild(i);L.appendChild(o)});c.appendChild(L)});
+ S.tot=n;S.act=-2;mark()}
+function curT(){return S.hasVid?vid.currentTime:(S.aud?S.aud.currentTime:S.t)}
+function mark(){if(!S.tot)return;const t=curT();let a=Math.min(S.tot-1,Math.floor(t/S.dur*S.tot));if(t<=0&&!S.play)a=-1;if(a===S.act)return;S.act=a;
+ document.querySelectorAll(".w").forEach(o=>{const n=+o.dataset.n;o.classList.toggle("on",n===a);o.classList.toggle("past",n<a);const i=o.firstChild;i.style.animation="none";if(n===a&&S.tpl){void i.offsetWidth;i.style.animation=`a${S.tpl.a} .6s both`}})}
+const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+setInterval(()=>{if(S.play&&!S.hasVid&&!S.aud){S.t+=.1;if(S.t>=S.dur)S.t=0}
+ const t=curT();$("seek").value=Math.min(1000,t/S.dur*1000);$("tm").textContent=fmt(t)+" / "+fmt(S.dur);mark()},100);
+function togglePlay(){S.play=!S.play;$("play").textContent=S.play?"⏸":"⏯";if(S.hasVid)S.play?vid.play():vid.pause();if(S.aud)S.play?S.aud.play():S.aud.pause()}
+function seekTo(v){const t=v/1000*S.dur;if(S.hasVid)vid.currentTime=t;else if(S.aud)S.aud.currentTime=t;else S.t=t;S.act=-2;mark()}
+function setVid(i){const f=i.files[0];if(!f)return;vid.src=URL.createObjectURL(f);vid.style.display="block";$("bg").style.display="none";S.hasVid=true;vid.loop=true;vid.onloadedmetadata=()=>{S.dur=vid.duration||8};vid.play().catch(()=>{});S.play=true;$("play").textContent="⏸";$("mi").textContent="Video: "+f.name}
+function setImg(i){const f=i.files[0];if(!f)return;if(S.hasVid){vid.pause();S.hasVid=false;vid.style.display="none"}S.img=URL.createObjectURL(f);const b=$("bg");b.src=S.img;b.style.display="block";$("mi").textContent="Image: "+f.name;fxCards()}
+function setAud(i){const f=i.files[0];if(!f)return;if(S.aud)S.aud.pause();const a=new Audio(URL.createObjectURL(f));a.loop=true;a.onloadedmetadata=()=>{S.dur=a.duration||8};S.aud=a;if(S.play)a.play().catch(()=>{});$("mi").textContent="Audio: "+f.name}
+/* select + drag */
+let drag=null;
+$("caps").addEventListener("pointerdown",e=>{const o=e.target.closest(".w");if(!o)return;const id=o.dataset.id,li=id.split("-")[0];
+ if(S.sel==="line"){const ids=S.lines[li].map((_,j)=>li+"-"+j);const all=ids.every(x=>S.picked.has(x));if(!all&&!S.picked.has(id))S.picked.clear();ids.forEach(x=>all?S.picked.delete(x):S.picked.add(x))}
+ else if(!S.picked.has(id)){S.picked.clear();S.picked.add(id)}
+ document.querySelectorAll(".w").forEach(x=>x.classList.toggle("sel",S.picked.has(x.dataset.id)));
+ $("selinfo").textContent=S.picked.size+" select hue. Drag karo, sirf ye hilenge.";
+ if(S.picked.has(id)){drag={x:e.clientX,y:e.clientY};$("caps").setPointerCapture(e.pointerId)}});
+$("caps").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+ S.picked.forEach(id=>{const[l,w]=id.split("-").map(Number);const W=S.lines[l][w];W.dx+=dx;W.dy+=dy;document.querySelector(`.w[data-id="${id}"]`).style.transform=`translate(${W.dx}px,${W.dy}px)`})});
+addEventListener("pointerup",()=>drag=null);addEventListener("pointercancel",()=>drag=null);
+function each(f){S.picked.forEach(id=>{const[l,w]=id.split("-").map(Number);f(S.lines[l][w])})}
+function sty(k){if(!S.picked.size)return toast("Pehle word ya line select karo");each(w=>{if(k==="b")w.b=!w.b;if(k==="hl")w.hl=!w.hl;if(k==="reset"){w.dx=0;w.dy=0}});render()}
+function chips(id,arr,get,set){const e=$(id);e.innerHTML="";arr.forEach(a=>{const b=document.createElement("button");b.className="chip"+(get(a)?" on":"");b.textContent=a.label||a;b.onclick=()=>{set(a);chips(id,arr,get,set)};e.appendChild(b)})}
+chips("langs",["Hindi","English","Hinglish"],a=>S.lang===a,a=>{S.lang=a;$("gt").value=TXT[a];gen()});
+chips("styles",[{label:"iOS style",v:"ios"},{label:"Normal",v:"nor"}],a=>S.style===a.v,a=>{S.style=a.v;gen()});
+chips("selmode",[{label:"Word",v:"word"},{label:"Line",v:"line"}],a=>S.sel===a.v,a=>{S.sel=a.v;S.picked.clear();render()});
+chips("fonts",Object.keys(FONTS),a=>false,a=>{if(!S.picked.size)return toast("Pehle word ya line select karo");each(w=>w.font=a);render()});
+$("cols").innerHTML=COLS.map(c=>`<button class="sw" style="background:${c}" data-c="${c}"></button>`).join("");
+$("cols").onclick=e=>{const c=e.target.dataset.c;if(!c)return;if(!S.picked.size)return toast("Pehle word ya line select karo");each(w=>w.col=c);render()};
+/* templates + effects */
+const T=[];ANIM.forEach((a,i)=>STY.forEach((s,j)=>T.push({a:i,s:j,n:a+" "+s})));
+$("tcount").textContent="("+T.length+")";
+$("tgrid").innerHTML=T.map((t,k)=>`<button class="card" data-k="${k}"><div class="s${t.s}" style="font-size:18px"><i class="in" style="display:inline-block;color:#fff;animation:a${t.a} 1.4s infinite">Aa</i></div><span>${t.n}</span></button>`).join("");
+$("tgrid").onclick=e=>{const c=e.target.closest(".card");if(!c)return;const t=T[+c.dataset.k];S.tpl={a:t.a,s:t.s};S.mode="reel";render();document.querySelectorAll("#tgrid .card").forEach(x=>x.classList.toggle("on",x===c));toast("Laga: "+t.n)};
+const FX=[];for(let h=0;h<12;h++)FXB.forEach(([n,f])=>FX.push({n:n+(h?" "+(h<10?"0":"")+h:""),f:`${f} hue-rotate(${h*30}deg)`}));
+$("fcount").textContent="("+FX.length+")";
+function fxCards(){$("fgrid").innerHTML=FX.map((f,k)=>`<button class="card" data-k="${k}"><div class="pv${S.img?" im":""}" style="filter:${f.f};${S.img?`background-image:url(${S.img})`:""}"></div><span>${f.n}</span></button>`).join("")}
+fxCards();
+$("fgrid").onclick=e=>{const c=e.target.closest(".card");if(!c)return;const f=FX[+c.dataset.k];$("mw").style.filter=f.f;document.querySelectorAll("#fgrid .card").forEach(x=>x.classList.toggle("on",x===c));toast("Effect: "+f.n)};
+/* text */
+function syncTa(){$("ta").value=S.lines.map(l=>l.map(w=>w.t).join(" ")).join("\n")}
+function editText(){const ws=$("ta").value.split(/\s+/).filter(Boolean);const L=[];for(let i=0;i<ws.length;i+=3)L.push(ws.slice(i,i+3).map(mk));S.lines=L;S.picked.clear();render()}
+function addMan(){const v=$("man").value.trim();if(!v)return;v.split(/\s+/).forEach(t=>{const l=S.lines[S.lines.length-1];if(l&&l.length<3)l.push(mk(t));else S.lines.push([mk(t)])});$("man").value="";render();syncTa();toast("Caption jud gaya")}
+$("gt").value=TXT.Hinglish;
+</script></body></html>
