@@ -29,6 +29,11 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/
+          for f in *.js; do
+            [ -e "$f" ] || continue
+            cp "$f" www/
+            sed -i "s#</body>#<script src=\"$f\"></script></body>#" www/index.html
+          done
           if [ -f manifest.json ]; then cp manifest.json www/; fi
 
       - name: Android project banao
