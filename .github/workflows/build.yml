@@ -45,6 +45,13 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Gallery plugin jodo
+        run: |
+          D=android/app/src/main/java/com/frameflow/app
+          mkdir -p $D
+          cp MediaSaver.java $D/MediaSaver.java
+          cp MainActivity.java $D/MainActivity.java
+
       - name: APK build
         run: |
           cd android
