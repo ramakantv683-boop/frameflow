@@ -38,6 +38,7 @@ jobs:
             [ -e "$f" ] || continue
             sed -i 's/window.FFTL={/window.FFTL={clips:function(){return clips},LT:function(){return LT},draw:function(){relayout();draw()},clear:clearAll,pause:pause,setT:function(v){T=v;needScroll=true},/' "$f"
           done
+          node patch.cjs
           if [ -f manifest.json ]; then cp manifest.json www/; fi
 
       - name: Android project banao
