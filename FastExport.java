@@ -2,6 +2,8 @@ package com.frameflow.app;
 
 import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -10,11 +12,16 @@ import android.provider.MediaStore;
 import androidx.media3.common.C;
 import androidx.media3.common.Effect;
 import androidx.media3.common.MediaItem;
+import androidx.media3.common.VideoFrameProcessingException;
 import androidx.media3.common.audio.AudioProcessor;
 import androidx.media3.common.audio.BaseAudioProcessor;
 import androidx.media3.common.util.UnstableApi;
+import androidx.media3.effect.BitmapOverlay;
 import androidx.media3.effect.Crop;
+import androidx.media3.effect.OverlayEffect;
+import androidx.media3.effect.OverlaySettings;
 import androidx.media3.effect.Presentation;
+import androidx.media3.effect.TextureOverlay;
 import androidx.media3.transformer.Composition;
 import androidx.media3.transformer.DefaultEncoderFactory;
 import androidx.media3.transformer.EditedMediaItem;
@@ -69,6 +76,73 @@ class FFVolumeProcessor extends BaseAudioProcessor {
             out.putShort((short) v);
         }
         out.flip();
+    }
+}
+
+@UnstableApi
+class FFStateOverlay extends BitmapOverlay {
+    static class St {
+        long sUs;
+        long eUs;
+        File f;
+        float ax;
+        float ay;
+    }
+
+    private final List<St> sts;
+    private int idx = -2;
+    private Bitmap bmp;
+    private final Bitmap empty = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+    private OverlaySettings cur = new OverlaySettings.Builder().build();
+
+    FFStateOverlay(List<St> s) {
+        sts = s;
+        bmp = empty;
+    }
+
+    private int find(long us) {
+        int lo = 0;
+        int hi = sts.size() - 1;
+        int r = -1;
+        while (lo <= hi) {
+            int m = (lo + hi) >>> 1;
+            if (sts.get(m).sUs <= us) {
+                r = m;
+                lo = m + 1;
+            } else {
+                hi = m - 1;
+            }
+        }
+        if (r >= 0 && us >= sts.get(r).eUs) return -1;
+        return r;
+    }
+
+    private void sync(long us) {
+        int i = find(us);
+        if (i == idx) return;
+        idx = i;
+        if (i < 0) {
+            bmp = empty;
+            cur = new OverlaySettings.Builder().build();
+            return;
+        }
+        St s = sts.get(i);
+        Bitmap b = BitmapFactory.decodeFile(s.f.getAbsolutePath());
+        if (b == null) b = empty;
+        bmp = b;
+        cur = new OverlaySettings.Builder().setBackgroundFrameAnchor(s.ax, s.ay).build();
+    }
+
+    @Override
+    public Bitmap getBitmap(long presentationTimeUs) throws VideoFrameProcessingException {
+        sync(presentationTimeUs);
+        return bmp;
+    }
+
+    @Override
+    public OverlaySettings getOverlaySettings(long presentationTimeUs) {
+        sync(presentationTimeUs);
+        return cur;
     }
 }
 
@@ -200,7 +274,7 @@ public class FastExport extends Plugin {
         for (EditedMediaItem e : list) sb.addItem(e);
         EditedMediaItemSequence videoSeq = sb.build();
 
-        Composition comp;
+        Composition.Builder cb;
         if (music != null && music.optString("file", "").length() > 0) {
             File mf = new File(base, music.getString("file"));
             if (!mf.exists()) throw new Exception("music file nahi mili");
@@ -215,10 +289,32 @@ public class FastExport extends Plugin {
             EditedMediaItemSequence.Builder ab = new EditedMediaItemSequence.Builder();
             ab.addItem(ai);
             ab.setIsLooping(true);
-            comp = new Composition.Builder(videoSeq, ab.build()).build();
+            cb = new Composition.Builder(videoSeq, ab.build());
         } else {
-            comp = new Composition.Builder(videoSeq).build();
+            cb = new Composition.Builder(videoSeq);
         }
+
+        JSArray ovs = call.getArray("overlays");
+        if (ovs != null && ovs.length() > 0) {
+            List<FFStateOverlay.St> sts = new ArrayList<>();
+            for (int i = 0; i < ovs.length(); i++) {
+                JSONObject o = ovs.getJSONObject(i);
+                FFStateOverlay.St s = new FFStateOverlay.St();
+                s.sUs = (long) o.getDouble("s") * 1000L;
+                s.eUs = (long) o.getDouble("e") * 1000L;
+                s.f = new File(base, o.getString("f"));
+                s.ax = (float) o.optDouble("ax", 0);
+                s.ay = (float) o.optDouble("ay", 0);
+                if (s.f.exists()) sts.add(s);
+            }
+            if (!sts.isEmpty()) {
+                FFStateOverlay ov = new FFStateOverlay(sts);
+                cb.setEffects(new Effects(
+                    ImmutableList.<AudioProcessor>of(),
+                    ImmutableList.<Effect>of(new OverlayEffect(ImmutableList.<TextureOverlay>of(ov)))));
+            }
+        }
+        Composition comp = cb.build();
 
         outFile = new File(getContext().getCacheDir(), "ffx_out_" + System.currentTimeMillis() + ".mp4");
         final File outRef = outFile;
@@ -316,4 +412,4 @@ public class FastExport extends Plugin {
         bytes = total;
         uriOut = uri.toString();
     }
-                  }
+            }
