@@ -45,19 +45,26 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Android plugins jodo
+      - name: Android plugins aur Media3 jodo
         run: |
           D=android/app/src/main/java/com/frameflow/app
           mkdir -p $D
-          cp MediaSaver.java $D/MediaSaver.java
-          cp VideoExporter.java $D/VideoExporter.java
-          cp MainActivity.java $D/MainActivity.java
+          cp MediaSaver.java VideoExporter.java FastExport.java MainActivity.java $D/
+          sed -i '0,/dependencies {/s//dependencies {\n    implementation "androidx.media3:media3-transformer:1.5.1"\n    implementation "androidx.media3:media3-effect:1.5.1"\n    implementation "androidx.media3:media3-common:1.5.1"/' android/app/build.gradle
+          sed -i 's/compileSdkVersion = 34/compileSdkVersion = 35/' android/variables.gradle
+          echo "android.suppressUnsupportedCompileSdk=35" >> android/gradle.properties
 
       - name: APK build
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ok=0
+          for i in 1 2 3 4; do
+            if ./gradlew assembleDebug; then ok=1; break; fi
+            echo "Dobara koshish $i"
+            sleep $((i*30))
+          done
+          [ "$ok" = "1" ]
 
       - name: APK upload
         uses: actions/upload-artifact@v4
