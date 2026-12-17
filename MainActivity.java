@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(MediaSaver.class);
         registerPlugin(VideoExporter.class);
+        registerPlugin(FastExport.class);
         super.onCreate(savedInstanceState);
     }
 }
