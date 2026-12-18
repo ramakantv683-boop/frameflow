@@ -42,8 +42,6 @@ jobs:
             [ -e "$f" ] || continue
             sed -i 's/volume:1}/volume:(S.aud\&\&S.aud.volume!==undefined?S.aud.volume:1)}/' "$f"
           done
-          sed -i 's|</head>|<style id="boot">html,body{background:#07080c!important}body>*{visibility:hidden!important}body::after{content:"FRAMEFLOW";visibility:visible;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;letter-spacing:6px;font:800 22px system-ui,sans-serif}</style></head>|' www/index.html
-          sed -i 's|</body>|<script>(function(){function r(){var b=document.getElementById("boot");if(b)b.remove()}window.addEventListener("load",function(){setTimeout(r,200)});setTimeout(r,9000)})();</script></body>|' www/index.html
           if [ -f manifest.json ]; then cp manifest.json www/; fi
 
       - name: Android project banao
