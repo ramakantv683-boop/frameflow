@@ -42,6 +42,20 @@ jobs:
             [ -e "$f" ] || continue
             sed -i 's/volume:1}/volume:(S.aud\&\&S.aud.volume!==undefined?S.aud.volume:1)}/' "$f"
           done
+          for f in www/*style.js; do
+            [ -e "$f" ] || continue
+            sed -i 's/document.head.appendChild(l);/setTimeout(function(){document.head.appendChild(l)},3000);/' "$f"
+          done
+          for f in www/*fxlayers.js; do
+            [ -e "$f" ] || continue
+            sed -i 's/hook("fbody",".fc","fx");/window.FFFX={clear:function(){L2=[];sel=null;used=false;lastK="";lastSig="";mw.style.animation="none";mw.style.filter=""}};hook("fbody",".fc","fx");/' "$f"
+          done
+          for f in www/*fastcap.js; do
+            [ -e "$f" ] || continue
+            sed -i 's/if(an||w.tx){C.add(ts+.2);C.add(ts+.4)}/if(an||w.tx||(w.an\&\&w.an.in!==undefined)){C.add(ts+.2);C.add(ts+.4)}/' "$f"
+          done
+          sed -i 's|</head>|<style id="pre">html,body{background:#07080c!important}#home>.top,#home>.tiles,#home>.tools,#home>.proj,#home>#drl,#home .sec,.bar{display:none!important}</style></head>|' www/index.html
+          sed -i 's|</body>|<script>window.addEventListener("load",function(){setTimeout(function(){var e=document.getElementById("pre");if(e)e.remove()},400)})</script></body>|' www/index.html
           if [ -f manifest.json ]; then cp manifest.json www/; fi
 
       - name: Android project banao
