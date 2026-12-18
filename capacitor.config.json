@@ -1,5 +1,6 @@
 {
   "appId": "com.frameflow.app",
   "appName": "FRAMEFLOW",
-  "webDir": "www"
+  "webDir": "www",
+  "backgroundColor": "#07080c"
 }
