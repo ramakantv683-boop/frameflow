@@ -4,13 +4,14 @@ var ed=q("ed"),stage=q("stage"),caps=q("caps"),lay=q("lay");
 if(!ed||!stage||!caps||!lay||!window.Capacitor||!window.Capacitor.Plugins)return;
 var real=window.Capacitor.Plugins.FastExport;
 if(!real)return;
-var cv=null,ctx=null,SX=1,SY=1,S0=1,KS=1,SIMPLE=false,pend=0,stopF=false,BB=null,skipVid=0,RUN=0;
+var cv=null,ctx=null,SX=1,SY=1,S0=1,KS=1,SIMPLE=false,pend=0,stopF=false,BB=null,skipVid=0,RUN=0,writes=[];
 var BM=new Map(),FC={},FD={},GFP=null;
-
+function LAYS(){return document.querySelectorAll("#lay .ly,#emj .ly")}
 function rd(b){return new Promise(function(r){var fr=new FileReader();fr.onload=function(){r(fr.result)};fr.readAsDataURL(b)})}
 function raf(){return new Promise(function(r){requestAnimationFrame(function(){r()})})}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function px(v){var n=parseFloat(v);return isNaN(n)?0:n}
+function dv(t,ref){var n=parseFloat(t);return /%$/.test(t)?n/100*ref:n}
 function wordOf(o){var p=o.dataset.id.split("-");return S.lines[+p[0]]&&S.lines[+p[0]][+p[1]]}
 function addBB(x,y,w,h){
  if(!BB)BB={a:x,b:y,c:x+w,d:y+h};
@@ -21,11 +22,15 @@ function addBB(x,y,w,h){
 function fx(s){return s.replace(/(-?[\d.]+)px/g,function(m,n){return(n*S0)+"px"})}
 function addF(c,s){if(!s||s==="none")return;c.filter=(c.filter&&c.filter!=="none"?c.filter+" ":"")+fx(s)}
 function xf(c,el,x,y,w,h,nf){
- var cs=getComputedStyle(el),tm=cs.transform;
- if(tm&&tm!=="none"){
-  var m=new DOMMatrix(tm),o=(cs.transformOrigin||"").split(" ").map(parseFloat),ox=isNaN(o[0])?w/2:o[0],oy=isNaN(o[1])?h/2:o[1];
-  c.translate(x+ox,y+oy);c.transform(m.a,m.b,m.c,m.d,m.e,m.f);c.translate(-ox,-oy);
- }else c.translate(x,y);
+ var cs=getComputedStyle(el),tm=cs.transform,rt=cs.rotate;
+ var o=(cs.transformOrigin||"").split(" ").map(parseFloat),ox=isNaN(o[0])?w/2:o[0],oy=isNaN(o[1])?h/2:o[1];
+ var hasT=tm&&tm!=="none",hasR=rt&&rt!=="none";
+ if(hasT||hasR){
+  c.translate(x+ox,y+oy);
+  if(hasR)c.rotate(parseFloat(rt)*Math.PI/180);
+  if(hasT){var m=new DOMMatrix(tm);c.transform(m.a,m.b,m.c,m.d,m.e,m.f)}
+  c.translate(-ox,-oy);
+ }else{c.translate(x,y)}
  var op=parseFloat(cs.opacity);if(!isNaN(op))c.globalAlpha*=op;
  if(!nf)addF(c,cs.filter);
  return cs;
@@ -34,16 +39,22 @@ function clipCss(c,css,w,h){
  if(!css||css==="none")return false;
  var m;c.beginPath();
  if((m=/^inset\(([^)]*)\)/.exec(css))){
-  var p=m[1].split("round")[0].trim().split(/\s+/).map(parseFloat),T,R,B,L;
+  var pr=m[1].split("round"),p=pr[0].trim().split(/\s+/),T,R,B,L;
   if(p.length===1){T=R=B=L=p[0]}else if(p.length===2){T=B=p[0];R=L=p[1]}else if(p.length===3){T=p[0];R=L=p[1];B=p[2]}else{T=p[0];R=p[1];B=p[2];L=p[3]}
-  var x=L/100*w,y=T/100*h,ww=w-x-R/100*w,hh=h-y-B/100*h,rr=/round\s*([\d.]+)%/.exec(css),r=rr?rr[1]/100*Math.min(w,h):0;
-  if(r&&c.roundRect)c.roundRect(x,y,ww,hh,r);else c.rect(x,y,ww,hh);
+  var x=dv(L,w),y=dv(T,h),ww=Math.max(0,w-x-dv(R,w)),hh=Math.max(0,h-y-dv(B,h)),rr=pr[1]?dv(pr[1].trim().split(/\s+/)[0],Math.min(w,h)):0;
+  if(rr&&c.roundRect)c.roundRect(x,y,ww,hh,rr);else c.rect(x,y,ww,hh);
  }else if(/^polygon\(/.test(css)){
-  var re=/(-?[\d.]+)%\s+(-?[\d.]+)%/g,pt,first=true;
-  while((pt=re.exec(css))){var qx=pt[1]/100*w,qy=pt[2]/100*h;if(first){c.moveTo(qx,qy);first=false}else c.lineTo(qx,qy)}
+  var re=/(-?[\d.]+)(%|px)?\s+(-?[\d.]+)(%|px)?/g,pt,first=true,inner=css.slice(css.indexOf("(")+1);
+  while((pt=re.exec(inner))){
+   var qx=dv(pt[1]+(pt[2]||""),w),qy=dv(pt[3]+(pt[4]||""),h);
+   if(first){c.moveTo(qx,qy);first=false}else c.lineTo(qx,qy);
+  }
   c.closePath();
- }else if(/^circle\(/.test(css)){
-  c.arc(w/2,h/2,Math.min(w,h)/2,0,Math.PI*2);
+ }else if((m=/^circle\(([^)]*)\)/.exec(css))){
+  var b2=m[1],at=/at\s+(\S+)\s+(\S+)/.exec(b2),cx=at?dv(at[1],w):w/2,cy=at?dv(at[2],h):h/2,rad;
+  if(/closest-side/.test(b2)||!/^\s*[\d.]/.test(b2))rad=Math.min(w,h)/2;
+  else{var rm=/^\s*([\d.]+)(%|px)?/.exec(b2);rad=rm[2]==="px"?parseFloat(rm[1]):parseFloat(rm[1])/100*Math.sqrt((w*w+h*h)/2)}
+  c.arc(cx,cy,Math.max(0,rad),0,Math.PI*2);
  }else return false;
  c.clip();return true;
 }
@@ -127,14 +138,16 @@ function inl(s,d,root){
 function raster(inn,iw,ih,key){
  var P=48,b={ready:false,P:P};
  BM.set(key,b);pend++;
- if(BM.size>80)BM.delete(BM.keys().next().value);
+ if(BM.size>400)BM.delete(BM.keys().next().value);
  var fams=famsOf(inn),cl=inn.cloneNode(true);
  inl(inn,cl,true);
  fontCSS(fams).then(function(fc){
   var W2=iw+2*P,H2=ih+2*P,wrap=document.createElement("div");
   wrap.setAttribute("xmlns","http://www.w3.org/1999/xhtml");
   wrap.setAttribute("style","position:relative;width:"+W2+"px;height:"+H2+"px;overflow:visible");
-  cl.style.position="absolute";cl.style.left=P+"px";cl.style.top=P+"px";cl.style.margin="0";cl.style.animation="none";cl.style.transform="none";cl.style.opacity="1";
+  cl.style.position="absolute";cl.style.left=P+"px";cl.style.top=P+"px";cl.style.margin="0";
+  cl.style.animation="none";cl.style.transform="none";cl.style.opacity="1";
+  cl.style.filter="none";cl.style.clipPath="none";cl.style.setProperty("-webkit-clip-path","none");cl.style.rotate="none";
   wrap.appendChild(cl);
   var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+(W2*KS)+'" height="'+(H2*KS)+'" viewBox="0 0 '+W2+' '+H2+'"><style>'+fc.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</style><foreignObject x="0" y="0" width="'+W2+'" height="'+H2+'">'+new XMLSerializer().serializeToString(wrap)+'</foreignObject></svg>';
   var im=new Image();
@@ -150,14 +163,16 @@ function drawCaps(sr){
   if(ln.style.display==="none")continue;
   var op=parseFloat(getComputedStyle(w).opacity);if(!(op>.01))continue;
   var inn=w.firstChild;if(!inn||!inn.offsetWidth)continue;
-  var r=w.getBoundingClientRect(),iw=inn.offsetWidth,ih=inn.offsetHeight,ix=r.left-sr.left+(r.width-iw)/2,iy=r.top-sr.top+(r.height-ih)/2;
-  addBB(r.left-sr.left-48,r.top-sr.top-48,r.width+96,r.height+96);
-  var key=inn.textContent+"|"+inn.style.cssText.replace(/animation[^;]*;?/g,"")+"|"+inn.className+"|"+(w.classList.contains("on")?1:0)+"|"+caps.className+"|"+iw+"x"+ih;
+  var r=w.getBoundingClientRect(),ri=inn.getBoundingClientRect(),iw=inn.offsetWidth,ih=inn.offsetHeight,ix=r.left-sr.left+(r.width-iw)/2,iy=r.top-sr.top+(r.height-ih)/2;
+  addBB(r.left-sr.left-60,r.top-sr.top-60,r.width+120,r.height+120);
+  addBB(ri.left-sr.left-60,ri.top-sr.top-60,ri.width+120,ri.height+120);
+  var key=inn.textContent+"|"+inn.style.cssText.replace(/animation[^;]*;?/g,"")+"|"+inn.className+"|"+(w.classList.contains("on")?1:0)+"|"+caps.className+"|"+iw+"x"+ih+"|"+getComputedStyle(inn).letterSpacing;
   var b=BM.get(key);
   if(!b){raster(inn,iw,ih,key);continue}
   if(!b.ready)continue;
   ctx.save();ctx.globalAlpha*=op;
-  xf(ctx,inn,ix,iy,iw,ih,true);
+  var cs=xf(ctx,inn,ix,iy,iw,ih,false);
+  clipCss(ctx,cs.clipPath,iw,ih);
   ctx.drawImage(b.img,-b.P,-b.P,b.W,b.H);
   ctx.restore();
  }
@@ -168,8 +183,9 @@ function drawCapsSimple(sr){
   var w=ws[n],ln=w.parentNode;if(ln.style.display==="none")continue;
   var op=parseFloat(getComputedStyle(w).opacity);if(!(op>.01))continue;
   var inn=w.firstChild;if(!inn||!inn.offsetWidth)continue;
-  var ci=getComputedStyle(inn),r=w.getBoundingClientRect(),iw=inn.offsetWidth,ih=inn.offsetHeight,ix=r.left-sr.left+(r.width-iw)/2,iy=r.top-sr.top+(r.height-ih)/2;
-  addBB(r.left-sr.left-48,r.top-sr.top-48,r.width+96,r.height+96);
+  var ci=getComputedStyle(inn),r=w.getBoundingClientRect(),ri=inn.getBoundingClientRect(),iw=inn.offsetWidth,ih=inn.offsetHeight,ix=r.left-sr.left+(r.width-iw)/2,iy=r.top-sr.top+(r.height-ih)/2;
+  addBB(r.left-sr.left-60,r.top-sr.top-60,r.width+120,r.height+120);
+  addBB(ri.left-sr.left-60,ri.top-sr.top-60,ri.width+120,ri.height+120);
   var tx="";for(var k=0;k<inn.childNodes.length;k++)if(inn.childNodes[k].nodeType===3)tx+=inn.childNodes[k].nodeValue;
   var tt=ci.textTransform;if(tt==="uppercase")tx=tx.toUpperCase();else if(tt==="lowercase")tx=tx.toLowerCase();
   ctx.save();ctx.globalAlpha*=op;
@@ -204,7 +220,7 @@ function testTaint(){
 
 /* ---------- layers ---------- */
 function drawLayers(sr){
- var els=lay.querySelectorAll(".ly");
+ var els=LAYS();
  for(var n=0;n<els.length;n++){
   var el=els[n];if(el.style.display==="none")continue;
   var c=el.firstChild,m=c&&c.firstChild;if(!m)continue;
@@ -239,9 +255,9 @@ function sig(){
   var cw=getComputedStyle(w),op=parseFloat(cw.opacity);if(!(op>.01))continue;
   var inn=w.firstChild;if(!inn||!inn.offsetWidth)continue;
   var ci=getComputedStyle(inn);
-  a.push(w.dataset.id+"|"+op.toFixed(2)+"|"+ci.transform+"|"+ci.opacity+"|"+(w.classList.contains("on")?1:0)+"|"+cw.transform);
+  a.push(w.dataset.id+"|"+op.toFixed(2)+"|"+ci.transform+"|"+ci.opacity+"|"+ci.filter+"|"+ci.clipPath+"|"+ci.rotate+"|"+ci.letterSpacing+"|"+(w.classList.contains("on")?1:0)+"|"+cw.transform);
  }
- var els=lay.querySelectorAll(".ly");
+ var els=LAYS();
  for(n=0;n<els.length;n++){
   var e=els[n];if(e.style.display==="none")continue;
   var c=e.firstChild,m=c&&c.firstChild;if(!m||m.tagName==="VIDEO")continue;
@@ -254,8 +270,16 @@ function fixAnims(t){
  document.getAnimations().forEach(function(a){
   var tg=a.effect&&a.effect.target;if(!tg)return;
   var ms=null;
-  if(caps.contains(tg)){var o=tg.closest&&tg.closest(".w"),w=o&&wordOf(o);ms=Math.max(0,(t-(w&&w.ts!==undefined?w.ts:t-1))*1000)}
-  else if(lay.contains(tg))ms=t*1000;
+  if(caps.contains(tg)){
+   var o=tg.closest&&tg.closest(".w"),w=o&&wordOf(o);
+   if(w){
+    var rev=false;
+    try{rev=a.effect.getTiming().direction==="reverse"}catch(e){}
+    var s0=(w.ts!==undefined)?w.ts:t-1;
+    if(rev&&w.te!==undefined)s0=w.te-.35;
+    ms=Math.max(0,(t-s0)*1000);
+   }
+  }else if(lay.contains(tg))ms=t*1000;
   if(ms!==null){try{a.pause();a.currentTime=ms}catch(e){}}
  });
 }
@@ -279,33 +303,41 @@ async function savePng(n){
  var blob=await new Promise(function(r){oc.toBlob(r,"image/png")});
  if(!blob)throw new Error("PNG nahi bana");
  var d64=(await rd(blob)).split(",")[1],name="ov"+RUN+"_"+n+".png";
- await window.Capacitor.Plugins.Filesystem.writeFile({path:"ffx/"+name,directory:"CACHE",data:d64,recursive:true});
+ var p=window.Capacitor.Plugins.Filesystem.writeFile({path:"ffx/"+name,directory:"CACHE",data:d64,recursive:true});
+ writes.push(p);
+ if(writes.length>=6)await writes.shift();
  return{f:name,ax:(x0+w/2)/cv.width*2-1,ay:1-(y0+h/2)/cv.height*2};
 }
 
 /* ---------- main ---------- */
 async function build(W,H,total){
- var hasCap=S.lines&&S.lines.length>0,hasLay=lay.querySelectorAll(".ly").length>0;
+ var hasCap=S.lines&&S.lines.length>0,hasLay=LAYS().length>0;
  if(!hasCap&&!hasLay)return null;
  var sw=stage.clientWidth||300,sh=stage.clientHeight||530;
- SX=W/sw;SY=H/sh;S0=SX;KS=Math.min(3,S0);RUN=Date.now()%100000000;skipVid=0;
+ SX=W/sw;SY=H/sh;S0=SX;KS=Math.min(3,S0);RUN=Date.now()%100000000;skipVid=0;writes=[];
  cv=document.createElement("canvas");cv.width=W;cv.height=H;ctx=cv.getContext("2d");
  BM.clear();pend=0;SIMPLE=await testTaint();
- var T0=curT(),C=new Set([0]),an=!!(S.tpl&&S.mode==="reel"),idn=0,tot=Math.max(1,S.tot||1);
+ var T0=curT(),C=new Set([0]),an=!!(S.tpl&&S.mode==="reel"),idn=0,tot=Math.max(1,S.tot||1),nw=0;
+ S.lines.forEach(function(l){nw+=l.length});
+ var dt=nw>250?1/15:1/30;
+ function win(a,b){for(var t=Math.max(0,a);t<=b+1e-6;t+=dt)C.add(Math.round(t*1000)/1000)}
  S.lines.forEach(function(l){l.forEach(function(w){
   var ts=(w.ts!==undefined)?w.ts:(idn/tot)*total;idn++;
+  var a=w.an||{};
   C.add(ts);
-  if(an||w.tx){C.add(ts+.2);C.add(ts+.4)}
+  if(w.tx||a.in!==undefined||an)win(ts,ts+.8);
+  if(a.loop!==undefined)win(ts,(w.te!==undefined?w.te:ts+1)+.1);
+  if(a.out!==undefined&&w.te!==undefined)win(w.te-.4,w.te+.05);
   if(w.te!==undefined)C.add(w.te+.95);
  })});
  var LTm=FFTL.LT?FFTL.LT():{},LA=window.FFLA||{};
- [].forEach.call(lay.querySelectorAll(".ly"),function(e){
+ [].forEach.call(LAYS(),function(e){
   var id=e.dataset.id,lt=LTm[id]||{s:0,e:null},en=(lt.e===null||lt.e===undefined)?total:lt.e;
   C.add(lt.s);C.add(en);
-  var la=LA[id],t;
+  var la=LA[id];
   if(la){
-   if(la.in){for(t=0;t<=la.in.d;t+=.08)C.add(lt.s+t);C.add(lt.s+la.in.d)}
-   if(la.out){for(t=0;t<=la.out.d;t+=.08)C.add(en-la.out.d+t)}
+   if(la.in)win(lt.s,lt.s+la.in.d);
+   if(la.out)win(en-la.out.d,en);
   }
  });
  var times=Array.from(C).filter(function(t){return t>=0&&t<total}).sort(function(a,b){return a-b});
@@ -314,7 +346,7 @@ async function build(W,H,total){
   if(stopF)throw new Error("cancel");
   var t=times[i];
   await settle(t);
-  if(m){m.textContent="Captions aur layers taiyaar ho rahi hain";}
+  if(m)m.textContent="Captions aur layers taiyaar ho rahi hain";
   if(d)d.textContent=(i+1)+" / "+times.length+" · "+out.length+" tasveer";
   if(p)p.style.width=((i+1)/times.length*100)+"%";
   var sg=sig();
@@ -325,7 +357,7 @@ async function build(W,H,total){
   paint(sr);
   if(pend>0){
    var w0=performance.now();
-   while(pend>0&&performance.now()-w0<2500)await sleep(40);
+   while(pend>0&&performance.now()-w0<2500)await sleep(30);
    paint(sr);
   }
   if(!BB){cur=null;continue}
@@ -341,6 +373,7 @@ async function build(W,H,total){
   out.push(cur);
  }
  if(cur)cur.e=total;
+ await Promise.all(writes);writes=[];
  document.getAnimations().forEach(function(a){try{if(a.playState==="paused")a.play()}catch(e){}});
  try{FFTL.setT(T0)}catch(e){}
  if(skipVid>0)try{toast("PiP video abhi tez export mein nahi aati")}catch(e){}
@@ -351,6 +384,7 @@ async function build(W,H,total){
 var W_={
  start:async function(o){
   stopF=false;
+  o.totalMs=Math.round((S.dur||1)*1000);
   try{
    var ov=await build(o.width,o.height,S.dur||1);
    if(ov&&ov.length)o.overlays=ov;
@@ -370,13 +404,35 @@ var xfb=q("xfb");
 if(xfb){
  var fixT=function(){
   [].forEach.call(xfb.querySelectorAll(".lbl"),function(l){
-   if(l.textContent.indexOf("Is tez export mein abhi")===0&&l.dataset.cx!=="1"){
-    l.dataset.cx="1";
-    l.textContent="Is tez export mein: clips, trim, crop, canvas size, music, captions (template, rang, jagah), text, emoji aur image layers aate hain. PiP video, filters, effects aur transitions abhi nahi aate.";
+   if(l.textContent.indexOf("Is tez export mein")===0&&l.dataset.cx!=="2"){
+    l.dataset.cx="2";
+    l.textContent="Is tez export mein: clips, trim, crop, canvas size, music, captions (template, rang, jagah, animation IN/OUT/LOOP), text, emoji aur image layers aate hain. Caption animation ki wajah se export mein zyada samay lag sakta hai. PiP video, filters, effects aur transitions abhi nahi aate.";
    }
   });
  };
  new MutationObserver(fixT).observe(xfb,{childList:true});
  fixT();
 }
+
+/* ---------- preview mein animation ka shuru hone ka samay shabd ke samay se milana ---------- */
+var BT=[],lastFire=-1;
+function rebuildBT(){
+ var a=[];
+ S.lines.forEach(function(l){l.forEach(function(w){
+  if(w.ts!==undefined){a.push(w.ts);if(w.te!==undefined){a.push(w.te);a.push(w.te-.35)}}
+ })});
+ a.sort(function(x,y){return x-y});BT=a;
+}
+setInterval(rebuildBT,1000);
+(function loop(){
+ if(S.play&&BT.length&&!document.hidden){
+  var t=curT();
+  if(t<lastFire-.1)lastFire=-1;
+  for(var i=0;i<BT.length;i++){
+   if(BT[i]>t+.03)break;
+   if(BT[i]>=t-.03&&BT[i]!==lastFire){lastFire=BT[i];try{window.mark()}catch(e){}break}
+  }
+ }
+ requestAnimationFrame(loop);
+})();
 })();
