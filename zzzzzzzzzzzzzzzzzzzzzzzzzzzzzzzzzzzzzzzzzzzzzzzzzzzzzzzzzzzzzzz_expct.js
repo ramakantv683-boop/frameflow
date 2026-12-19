@@ -7,6 +7,10 @@ st.textContent="#fxo #fxm,#fxo #fxd,#fxo small,#fxo .pb{display:none!important}#
 document.head.appendChild(st);
 o.insertAdjacentHTML("afterbegin",'<div id="fxn">0%</div>');
 var best=0,shown=false;
+function setP(p){
+ if(p>best)best=p;
+ q("fxn").textContent=Math.round(Math.min(100,best))+"%";
+}
 function calc(){
  var m=fm.textContent||"",d=fd.textContent||"",p=null,x;
  if((x=/Export ho raha hai (\d+)%/.exec(m)))p=45+.55*(+x[1]);
@@ -16,8 +20,7 @@ function calc(){
   x=/Clip (\d+) \/ (\d+) · (\d+)%/.exec(d);
   p=x?(((+x[1]-1)+(+x[3])/100)/(+x[2]))*20:20;
  }
- if(p!==null)best=Math.max(best,p);
- q("fxn").textContent=Math.round(Math.min(100,best))+"%";
+ if(p!==null)setP(p);
 }
 var cfg={childList:true,characterData:true,subtree:true};
 new MutationObserver(calc).observe(fm,cfg);
@@ -27,4 +30,13 @@ new MutationObserver(function(){
  if(on&&!shown){shown=true;best=0;q("fxn").textContent="0%"}
  if(!on)shown=false;
 }).observe(o,{attributes:true,attributeFilter:["style"]});
+setInterval(function(){
+ if(o.style.display!=="flex")return;
+ var P=window.Capacitor&&window.Capacitor.Plugins,f=P&&P.FastExport;
+ if(!f||!f.status)return;
+ f.status().then(function(s){
+  if(s.state==="running")setP(45+.55*(s.p||0));
+  else if(s.state==="saving")setP(99);
+ }).catch(function(){});
+},300);
 })();
