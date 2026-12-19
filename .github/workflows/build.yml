@@ -53,6 +53,8 @@ jobs:
           for f in www/*fastcap.js; do
             [ -e "$f" ] || continue
             sed -i 's/if(an||w.tx){C.add(ts+.2);C.add(ts+.4)}/if(an||w.tx||(w.an\&\&w.an.in!==undefined)){C.add(ts+.2);C.add(ts+.4)}/' "$f"
+            sed -i 's/lay\.querySelectorAll("\.ly")/document.querySelectorAll("#lay .ly,#emj .ly")/g' "$f"
+            sed -i 's|}else c.translate(x,y);|}else c.translate(x,y);if(cs.rotate\&\&cs.rotate!=="none"){var rr=parseFloat(cs.rotate)*Math.PI/180;c.translate(w/2,h/2);c.rotate(rr);c.translate(-w/2,-h/2)}|' "$f"
           done
           sed -i 's|</head>|<style id="pre">html,body{background:#07080c!important}#home>.top,#home>.tiles,#home>.tools,#home>.proj,#home>#drl,#home .sec,.bar{display:none!important}</style></head>|' www/index.html
           sed -i 's|</body>|<script>window.addEventListener("load",function(){setTimeout(function(){var e=document.getElementById("pre");if(e)e.remove()},400)})</script></body>|' www/index.html
