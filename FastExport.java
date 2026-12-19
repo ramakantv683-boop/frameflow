@@ -89,6 +89,8 @@ class FFStateOverlay extends BitmapOverlay {
         float ay;
     }
 
+    static volatile long lastPts = 0;
+
     private final List<St> sts;
     private int idx = -2;
     private Bitmap bmp;
@@ -118,6 +120,7 @@ class FFStateOverlay extends BitmapOverlay {
     }
 
     private void sync(long us) {
+        if (us > lastPts) lastPts = us;
         int i = find(us);
         if (i == idx) return;
         idx = i;
@@ -154,6 +157,7 @@ public class FastExport extends Plugin {
     private volatile String msg = "";
     private volatile String uriOut = "";
     private volatile int pct = 0;
+    private volatile long totalUs = 0;
     private volatile long durMs = 0;
     private volatile long bytes = 0;
     private Transformer transformer;
@@ -294,9 +298,11 @@ public class FastExport extends Plugin {
             cb = new Composition.Builder(videoSeq);
         }
 
+        FFStateOverlay.lastPts = 0;
+        totalUs = call.getData().optLong("totalMs", 0) * 1000L;
         JSArray ovs = call.getArray("overlays");
-        if (ovs != null && ovs.length() > 0) {
-            List<FFStateOverlay.St> sts = new ArrayList<>();
+        List<FFStateOverlay.St> sts = new ArrayList<>();
+        if (ovs != null) {
             for (int i = 0; i < ovs.length(); i++) {
                 JSONObject o = ovs.getJSONObject(i);
                 FFStateOverlay.St s = new FFStateOverlay.St();
@@ -307,13 +313,11 @@ public class FastExport extends Plugin {
                 s.ay = (float) o.optDouble("ay", 0);
                 if (s.f.exists()) sts.add(s);
             }
-            if (!sts.isEmpty()) {
-                FFStateOverlay ov = new FFStateOverlay(sts);
-                cb.setEffects(new Effects(
-                    ImmutableList.<AudioProcessor>of(),
-                    ImmutableList.<Effect>of(new OverlayEffect(ImmutableList.<TextureOverlay>of(ov)))));
-            }
         }
+        FFStateOverlay ov = new FFStateOverlay(sts);
+        cb.setEffects(new Effects(
+            ImmutableList.<AudioProcessor>of(),
+            ImmutableList.<Effect>of(new OverlayEffect(ImmutableList.<TextureOverlay>of(ov)))));
         Composition comp = cb.build();
 
         outFile = new File(getContext().getCacheDir(), "ffx_out_" + System.currentTimeMillis() + ".mp4");
@@ -370,6 +374,10 @@ public class FastExport extends Plugin {
                     ProgressHolder h = new ProgressHolder();
                     int s = transformer.getProgress(h);
                     if (s == Transformer.PROGRESS_STATE_AVAILABLE) pct = h.progress;
+                    if (totalUs > 0 && FFStateOverlay.lastPts > 0) {
+                        int x = (int) Math.min(99, FFStateOverlay.lastPts * 100 / totalUs);
+                        if (x > pct) pct = x;
+                    }
                     ui.postDelayed(this, 300);
                 }
             }
@@ -412,4 +420,4 @@ public class FastExport extends Plugin {
         bytes = total;
         uriOut = uri.toString();
     }
-            }
+}
