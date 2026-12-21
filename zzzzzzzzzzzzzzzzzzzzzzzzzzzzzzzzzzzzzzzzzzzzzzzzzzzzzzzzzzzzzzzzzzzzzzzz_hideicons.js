@@ -1,6 +1,5 @@
 (function(){
-/* Jo naam yahan likhe hain, un naam wale icon app mein chhup jayenge. */
-var HIDE=["edit text","select","animation","animations","animate","template","templates","caption","captions","text"];
+var HIDE=["edit text","select","animation","animations","animate","template","templates","caption","captions"];
 function norm(s){return String(s||"").replace(/[^A-Za-z ]/g,"").replace(/\s+/g," ").trim().toLowerCase()}
 function tidy(){
  document.querySelectorAll("#tools2,.bar,#tlbar,#dock").forEach(function(r){
