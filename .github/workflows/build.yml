@@ -31,6 +31,12 @@ jobs:
           cp index.html www/
           for f in *.js; do
             [ -e "$f" ] || continue
+            case "$f" in
+              captions.js|*_cloud.js|*_cap2.js|*_cap3.js|*_cap4.js|*_cap5.js|*_edit2.js|*_anim2.js|*_emoji2.js|*_tlcap.js|*_textstudio.js|*_templates.js|*_templates2.js)
+                echo "Skip: $f"
+                continue
+                ;;
+            esac
             cp "$f" www/
             sed -i "s#</body>#<script src=\"$f\"></script></body>#" www/index.html
           done
