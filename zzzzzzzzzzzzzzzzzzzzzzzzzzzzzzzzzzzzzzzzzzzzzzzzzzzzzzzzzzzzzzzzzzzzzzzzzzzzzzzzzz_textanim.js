@@ -142,18 +142,27 @@ DV.forEach(function(d){[["Shrunk",.6],["Grown",1.3],["Huge",1.8]].forEach(functi
 var REG={},CATS=[],seen={};
 A.forEach(function(a){REG[a.id]=a;if(!seen[a.c]){seen[a.c]={name:a.c,list:[]};CATS.push(seen[a.c])}seen[a.c].list.push(a)});
 
-/* keyframes tabhi bante hain jab animation chuni jaye */
+/* keyframes ek-ek karke jodte hain (insertRule), taaki chalti animation restart na ho */
 var ks=document.createElement("style");ks.id="ffan";document.head.appendChild(ks);
 var have={};
-function ensureKF(a){if(have[a.id])return;have[a.id]=1;ks.textContent+="@keyframes ffc-"+a.id+"{"+a.k+"}"}
+function ensureKF(a){
+ if(have[a.id])return;have[a.id]=1;
+ var r="@keyframes ffc-"+a.id+"{"+a.k+"}";
+ try{ks.sheet.insertRule(r,ks.sheet.cssRules.length)}catch(e){try{ks.appendChild(document.createTextNode(r))}catch(x){}}
+}
 var cs=document.createElement("style");
-cs.textContent=".anh{display:block;width:100%;text-align:left;background:#303030;color:#fff;border-radius:10px;padding:11px 12px;margin:6px 0 4px;font-weight:700;font-size:13px}.ang{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.anb{background:#363636;color:#fff;border-radius:10px;padding:9px 8px;font-size:11px;text-align:left;line-height:1.25}.anb.on{background:#ff4f81}";
+cs.textContent=".anh{display:block;width:100%;text-align:left;background:none;color:#fff;padding:10px 2px 6px;font-weight:800;font-size:14px;letter-spacing:.5px;text-transform:uppercase}"+
+".ang{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}"+
+".anb{background:#17171c;border:2px solid transparent;border-radius:14px;padding:12px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:9px;min-height:84px;color:#fff;overflow:hidden}"+
+".anb.on{border-color:#ff4f81}"+
+".anp{font-size:21px;font-weight:900;color:#fff;font-family:'Poppins',system-ui,sans-serif;line-height:1.2}"+
+".ann{font-size:10px;text-align:center;line-height:1.25;opacity:.9;max-width:100%}";
 document.head.appendChild(cs);
 
 function T(){try{return typeof curT==="function"?curT():0}catch(e){return 0}}
 function lineAt(){var t=T();for(var i=0;i<FFC.L.length;i++){var l=FFC.L[i];if(t>=l.s&&t<l.e)return i}return -1}
 
-/* preview mein har line ke animation ka asli time/loop lagana */
+/* preview mein line ke asli time par us line ki animation lagana (video seek nahi hota) */
 new MutationObserver(function(ms){
  ms.forEach(function(m){m.addedNodes.forEach(function(n){
   if(!n.classList||!n.classList.contains("ffg"))return;
@@ -164,35 +173,54 @@ new MutationObserver(function(ms){
  })});
 }).observe($("ffcb"),{childList:true});
 
-var qs="",openC=null,tm=null;
+var qs="",openC="Wipe",tm=null,io=null;
 function animTab(b,l){
- b.style.maxHeight="46vh";
+ b.style.maxHeight="48vh";
  var H=FFTX.h;
+ if(io){try{io.disconnect()}catch(e){}}
+ io=null;
+ if(window.IntersectionObserver){
+  io=new IntersectionObserver(function(es){es.forEach(function(e){
+   var x=e.target,p=x._p,a=x._a;if(!p||!a)return;
+   if(e.isIntersecting){ensureKF(a);p.style.animation="ffc-"+a.id+" "+a.d+"s "+a.e+(a.l?" infinite":" infinite alternate")}
+   else p.style.animation="none";
+  })},{root:b,rootMargin:"80px"});
+ }
+ var cur=H("div","tl","");b.appendChild(cur);
  var top=H("div","tr");
  var inp=H("input","tk");inp.type="text";inp.placeholder="Search: wipe, blur, neon...";inp.value=qs;inp.style.flex="1";inp.style.minWidth="0";
- var nb=H("button","tc"+(l.an==="none"?" on":""),"Koi nahi");
- top.appendChild(inp);top.appendChild(nb);b.appendChild(top);
- var chk=H("div","tr");b.appendChild(chk);
- FFTX.chip(chk,"Sabhi lines par lagao",FFC.all,function(){FFC.all=!FFC.all;this.classList.toggle("on",FFC.all)});
- var cur=H("div","tl","");b.appendChild(cur);
+ var pv=H("button","tc","▶ Line dekho");
+ top.appendChild(inp);top.appendChild(pv);b.appendChild(top);
+ var nb=H("button","tc"+(l.an==="none"?" on":""),"None (no animation)");
+ nb.style.margin="8px 0 2px";nb.style.padding="12px 18px";b.appendChild(nb);
  var cap=H("div","tl","");b.appendChild(cap);
  var box=H("div");b.appendChild(box);
- function curName(){var x=FFTX.cur();var a=x&&REG[x.an];cur.textContent="Abhi: "+(a?a.n:(x&&x.an&&x.an!=="none"?x.an:"Koi nahi"))}
- function item(a,full){
-  var x=H("button","anb"+(l.an===a.id?" on":""),full?a.n:a.s);
-  x.dataset.id=a.id;x.onclick=function(){apply(a)};return x;
+
+ function curName(){
+  var x=FFTX.cur(),a=x&&REG[x.an];
+  cur.textContent="Selected: "+(a?a.n:"None")+"   ("+A.length+" animations in total)";
+ }
+ function card(a,full){
+  var x=H("button","anb"+(l.an===a.id?" on":""));
+  x.dataset.id=a.id;
+  var p=H("div","anp","Abc");x.appendChild(p);
+  x.appendChild(H("div","ann",full?a.n:a.s));
+  x._p=p;x._a=a;
+  x.onclick=function(){setAn(a.id)};
+  if(io)io.observe(x);
+  return x;
  }
  function list(arr,full){
   var g=H("div","ang");box.appendChild(g);
   var c=0,more=null;
   function next(){
    var e=Math.min(arr.length,c+60);
-   for(;c<e;c++)g.appendChild(item(arr[c],full));
+   for(;c<e;c++)g.appendChild(card(arr[c],full));
    if(more)more.style.display=c<arr.length?"":"none";
   }
   if(arr.length>60){
-   more=H("button","tc","Aur dikhao");
-   more.style.margin="0 0 8px";more.onclick=next;
+   more=H("button","tc","Aur dikhao ("+arr.length+")");
+   more.style.marginBottom="10px";more.onclick=next;
    box.appendChild(more);
   }
   next();
@@ -206,7 +234,7 @@ function animTab(b,l){
    cap.textContent=res.length+" mile";
    if(res.length)list(res,true);
   }else{
-   cap.textContent=A.length+" animations. Heading dabao ya search karo.";
+   cap.textContent="Heading dabao ya search karo";
    CATS.forEach(function(c){
     var hd=H("button","anh",(openC===c.name?"▾ ":"▸ ")+c.name+" ("+c.list.length+")");
     hd.onclick=function(){openC=openC===c.name?null:c.name;draw()};
@@ -222,18 +250,20 @@ function animTab(b,l){
   curName();
  }
  function setAn(id){
+  var a=REG[id];if(a)ensureKF(a);
   var L=FFC.all?FFC.L:[FFTX.cur()];
   L.forEach(function(x){if(x)x.an=id});
   FFTX.redraw();
-  var c=FFTX.cur();
-  if(c){
-   try{if(typeof seekTo==="function"&&typeof S!=="undefined"&&S.dur)seekTo((c.s+.02)/S.dur*1000)}catch(e){}
-   try{if(window.FFTL&&FFTL.setT)FFTL.setT(c.s+.02)}catch(e){}
-  }
+  l=FFTX.cur()||l;
   mark(id);
  }
- function apply(a){ensureKF(a);setAn(a.id)}
  nb.onclick=function(){setAn("none")};
+ pv.onclick=function(){
+  var c=FFTX.cur();if(!c)return;
+  try{if(typeof seekTo==="function"&&typeof S!=="undefined"&&S.dur)seekTo(Math.max(0,c.s-.3)/S.dur*1000)}catch(e){}
+  try{if(window.FFTL&&FFTL.setT)FFTL.setT(Math.max(0,c.s-.3))}catch(e){}
+  try{if(typeof S!=="undefined"&&!S.play&&typeof togglePlay==="function")togglePlay()}catch(e){}
+ };
  inp.oninput=function(){qs=this.value;clearTimeout(tm);tm=setTimeout(draw,150)};
  draw();
 }
