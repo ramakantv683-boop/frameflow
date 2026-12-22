@@ -25,6 +25,16 @@ jobs:
       - name: Packages install
         run: npm install
 
+      - name: Stable signing key
+        run: |
+          if [ -f debug.keystore.b64 ]; then
+            mkdir -p ~/.android
+            base64 -d debug.keystore.b64 > ~/.android/debug.keystore
+            keytool -list -keystore ~/.android/debug.keystore -storepass android
+          else
+            echo "debug.keystore.b64 nahi mila: purani tarah random key banegi"
+          fi
+
       - name: Web files taiyaar
         run: |
           mkdir -p www
