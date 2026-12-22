@@ -38,8 +38,7 @@ st.textContent="#ffab{display:none!important}"+
 ".ts{width:32px;height:32px;border-radius:50%;border:2px solid #fff4;padding:0}"+
 ".ts.on{border-color:#fff;box-shadow:0 0 0 2px #ff4f81}"+
 ".ts.off{background:repeating-linear-gradient(45deg,#333 0 4px,#555 4px 6px)}"+
-".tk{width:100%;background:#333;border:0;border-radius:8px;color:#fff;padding:10px;font-size:13px}"+
-".tg{width:100%;margin:10px 0 4px;padding:12px;border-radius:14px;color:#fff;font-weight:800;font-size:14px;background:linear-gradient(135deg,#ff4f81,#c471ed)}";
+".tg{width:100%;margin:12px 0 4px;padding:13px;border-radius:14px;color:#fff;font-weight:800;font-size:14px;background:linear-gradient(135deg,#ff4f81,#c471ed)}";
 document.head.appendChild(st);
 
 var sh=document.createElement("div");sh.className="sheet";sh.id="sh-fftx";
@@ -68,7 +67,7 @@ function ap(f){var L=FFC.all?FFC.L:[curL()];L.forEach(function(l){if(l)f(l)});re
 function sync(){
  var l=curL(),i=$("txin");
  if(document.activeElement!==i)i.value=l?l.ws.map(function(w){return w.w}).join(" "):"";
- $("txcn").textContent=l?("Line "+(FFC.sel+1)+" / "+FFC.L.length):"Abhi koi caption nahi. AI Caption se banao.";
+ $("txcn").textContent=l?("Line "+(FFC.sel+1)+" / "+FFC.L.length):"Abhi koi caption nahi. AI Caption se banao ya yahan text likho.";
 }
 function go(d){
  var i=FFC.sel+d,l=FFC.L[i];if(!l)return;
@@ -88,17 +87,17 @@ function body(){
  if(tab==="ai"){
   lab(b,"Language");var r=row(b);
   ["Hindi","English","Hinglish"].forEach(function(x){chip(r,x,FFC.lang===x,function(){FFC.lang=x;body()})});
-  lab(b,"Groq key");
-  var k=h("input","tk");k.type="text";k.placeholder="gsk_...";
-  try{k.value=localStorage.getItem("ff_groq")||""}catch(e){}
-  b.appendChild(k);
   var g=h("button","tg","AI Caption banao");
-  g.onclick=function(){$("ffk").value=k.value.trim();$("ffg").click()};
-  b.appendChild(g);
-  var s=h("div","tl",$("ffs").textContent);s.id="txs";b.appendChild(s);
+  var s=h("div","tl",$("ffs").textContent);s.id="txs";
+  g.onclick=function(){
+   var k="";try{k=localStorage.getItem("ff_groq")||""}catch(e){}
+   if(!k){var s0=$("txs");if(s0)s0.textContent="Pehle Home ke ≡ Settings mein Groq key daalo.";return}
+   $("ffk").value=k;$("ffg").click();
+  };
+  b.appendChild(g);b.appendChild(s);
   return;
  }
- if(!l){b.appendChild(h("div","tl","Pehle AI Caption se captions banao."));return}
+ if(!l){b.appendChild(h("div","tl","Pehle gulabi A se AI Caption banao, ya 🖍️ tab mein ＋ Naya text dabao."));return}
  allbar(b);
  if(tab==="col"){
   lab(b,"Text colour");var r1=row(b);
@@ -123,7 +122,6 @@ function body(){
   else{
    lab(b,"Animation");var r7=row(b);
    ANS.forEach(function(a){chip(r7,a[0],l.an===a[1],function(){ap(function(x){x.an=a[1]})})});
-   b.appendChild(h("div","tl","2000+ animation Step 2 mein aayengi."));
   }
  }
 }
@@ -136,18 +134,21 @@ function openP(){
  sync();body();
 }
 function closeP(){try{if(typeof sheet==="function")sheet()}catch(e){}sh.classList.remove("on")}
-window.FFTX={ap:ap,cur:curL,redraw:redraw,body:body,h:h,chip:chip,lab:lab,row:row,swatch:swatch,open:openP,close:closeP};
+window.FFTX={ap:ap,cur:curL,redraw:redraw,body:body,sync:sync,h:h,chip:chip,lab:lab,row:row,swatch:swatch,open:openP,close:closeP};
 
 $("txX").onclick=closeP;$("txV").onclick=closeP;
 $("txp").onclick=function(){go(-1)};$("txnx").onclick=function(){go(1)};
 $("txcl").onclick=function(){var i=$("txin");i.value="";i.focus()};
-$("txin").oninput=function(){var v=this.value;if(v.trim()){var t=$("ffte");t.value=v;t.oninput()}};
+$("txin").oninput=function(){
+ var v=this.value;if(!v.trim())return;
+ if(!FFC.L.length&&window.FFTX&&FFTX.addManual){FFTX.addManual(v.trim());return}
+ var t=$("ffte");t.value=v;t.oninput();
+};
 $("txin").onblur=function(){sync()};
 sh.querySelectorAll(".tt[data-t]").forEach(function(x){
  x.onclick=function(){tab=x.dataset.t;body();if(tab==="k")$("txin").focus()};
 });
 
-/* purane click rokna: Text icon aur caption par tap */
 document.addEventListener("click",function(e){
  var tg=e.target;if(!tg||!tg.closest)return;
  if(tg.closest("#ffcb")){
@@ -163,7 +164,6 @@ document.addEventListener("click",function(e){
  }
 },true);
 
-/* status + naye captions ka dhyan */
 setInterval(function(){
  var s=$("txs");if(s)s.textContent=$("ffs").textContent;
  if(FFC.L!==lastL){lastL=FFC.L;FFC.sel=0;sync();if(sh.classList.contains("on"))body()}
