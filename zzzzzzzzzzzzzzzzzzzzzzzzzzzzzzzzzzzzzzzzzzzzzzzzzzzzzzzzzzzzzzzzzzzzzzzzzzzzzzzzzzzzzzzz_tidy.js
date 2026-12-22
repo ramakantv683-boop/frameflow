@@ -3,26 +3,30 @@ var $=function(i){return document.getElementById(i)};
 
 /* ---------- 1. Home se PRO hatana ---------- */
 var pill=null,miss=0;
+function ownText(e){var s="";e.childNodes.forEach(function(n){if(n.nodeType===3)s+=n.textContent});return s.trim()}
 function hidePro(){
  var h=$("home");if(!h)return;
  if(pill){
   if(pill.isConnected){if(pill.style.display!=="none")pill.style.setProperty("display","none","important");return}
   pill=null;
  }
- if(miss>20||!h.classList.contains("on"))return;
+ if(miss>30||!h.classList.contains("on"))return;
  var all=h.querySelectorAll("*"),el=null;
- for(var i=0;i<all.length;i++){var e=all[i];if(e.children.length===0&&/^\s*pro\s*$/i.test(e.textContent||"")){el=e;break}}
+ for(var i=0;i<all.length;i++){if(/^pro$/i.test(ownText(all[i]))){el=all[i];break}}
  if(!el){miss++;return}
  var r=el.getBoundingClientRect();if(!r.width){miss++;return}
- var p=el,best=null;
- for(var k=0;k<3&&p.parentElement&&p.parentElement!==h;k++){
-  p=p.parentElement;var q=p.getBoundingClientRect();
-  if(q.width>=r.width+24&&q.height<=90){best=p;break}
+ var best=el,p=el,maxW=window.innerWidth*0.45;
+ for(var k=0;k<4;k++){
+  p=p.parentElement;
+  if(!p||p===h)break;
+  var q=p.getBoundingClientRect();
+  if(q.width>maxW||q.height>72)break;
+  best=p;
  }
- pill=best||el.parentElement||el;
+ pill=best;
  pill.style.setProperty("display","none","important");
 }
-setInterval(hidePro,700);
+setInterval(hidePro,500);
 
 /* ---------- 2. Cool mode (phone garam hone par) ---------- */
 var KEY="ff_cool",on=true;
@@ -35,7 +39,6 @@ var CSS="*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important
 function apply(){cs.textContent=on?CSS:""}
 apply();
 
-/* animation frames ko ~30 fps par rokna */
 var oraf=window.requestAnimationFrame.bind(window),nid=1,canc={};
 window.requestAnimationFrame=function(cb){
  var id=nid++,born=performance.now();
@@ -50,7 +53,6 @@ window.requestAnimationFrame=function(cb){
 };
 window.cancelAnimationFrame=function(id){canc[id]=1};
 
-/* Settings mein switch */
 var wn=0;
 (function wait(){
  var cd=document.querySelector("#ffapi .cd");
