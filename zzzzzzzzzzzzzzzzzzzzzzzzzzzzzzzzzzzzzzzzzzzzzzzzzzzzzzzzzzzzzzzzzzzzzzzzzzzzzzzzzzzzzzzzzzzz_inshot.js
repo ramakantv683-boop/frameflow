@@ -32,6 +32,8 @@ css.textContent=[
 "#ffzoom button{width:28px;height:28px;border-radius:8px;background:#0008;color:#fff;font-size:15px}",
 /* text panel: input, phir tab row, phir options */
 "#sh-fftx .txt{order:1}#sh-fftx .txc{order:2}#sh-fftx .txtabs{order:3}#sh-fftx #txb{order:4}",
+/* text panel khula ho to baaki sab chhupao, preview bada */
+"#ed.fftxt>.top,#ed.fftxt>.ctl,#ed.fftxt #tools2,#ed.fftxt #tlw,#ed.fftxt #fftimes,#ed.fftxt #tlbar,#ed.fftxt #tlt{display:none!important}",
 /* caption par safed box + lal ✕ */
 "#ffsel{position:absolute;border:1.5px solid #fff;z-index:9;pointer-events:none;display:none}",
 "#ffselx{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;background:#e53935;color:#fff;font-size:15px;font-weight:800;pointer-events:auto;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #0008}"
@@ -132,11 +134,19 @@ function selbox(){
 var wasOn=false;
 setInterval(function(){
  var edOn=ed.classList.contains("on");
- if(!edOn){wasOn=false;return}
+ if(!edOn){
+  wasOn=false;
+  if(ed.classList.contains("fftxt")){ed.classList.remove("fftxt");adjust(false);sel.style.display="none"}
+  return;
+ }
  times();
  var sh=$("sh-fftx"),on=!!(sh&&sh.classList.contains("on"));
- if(on){adjust(true);selbox()}
- else if(wasOn){adjust(false);sel.style.display="none"}
+ ed.classList.toggle("fftxt",on);
+ if(on){adjust(true);fit();selbox()}
+ else if(wasOn){
+  adjust(false);fit();sel.style.display="none";
+  if(window.FFTL&&FFTL.setT&&typeof curT==="function")FFTL.setT(curT());
+ }
  wasOn=on;
 },150);
 })();
