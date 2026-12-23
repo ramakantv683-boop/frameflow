@@ -2,9 +2,11 @@
 var ed=document.getElementById("ed");
 if(!ed||typeof window.sheet!=="function")return;
 
-/* neela Clip icon aur Media chuno panel chhupao */
+/* neela Clip icon aur Media chuno panel chhupao,
+   aur band panel ki animation roko (garmi kam karne ke liye) */
 var css=document.createElement("style");
-css.textContent='#sh-media,#tools2 .t2[data-s="media"]{display:none!important}';
+css.textContent='#sh-media,#tools2 .t2[data-s="media"]{display:none!important}'+
+'.sheet:not(.on) *{animation-play-state:paused!important}';
 document.head.appendChild(css);
 
 var pk=document.createElement("input");
