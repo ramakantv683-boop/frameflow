@@ -64,6 +64,7 @@ function curL(){return FFC.L[FFC.sel]}
 function lineAt(t){for(var i=0;i<FFC.L.length;i++){var l=FFC.L[i];if(t>=l.s&&t<l.e)return i}return -1}
 function redraw(){var e=$("ffem"),l=curL();if(l){e.value=l.emo||"";e.oninput()}}
 function ap(f){var L=FFC.all?FFC.L:[curL()];L.forEach(function(l){if(l)f(l)});redraw();body()}
+function hideKB(){var i=$("txin");if(i&&document.activeElement===i)i.blur()}
 function sync(){
  var l=curL(),i=$("txin");
  if(document.activeElement!==i)i.value=l?l.ws.map(function(w){return w.w}).join(" "):"";
@@ -82,6 +83,7 @@ function body(){
  var b=$("txb");b.innerHTML="";
  document.querySelectorAll("#sh-fftx .tt[data-t]").forEach(function(x){x.classList.toggle("on",x.dataset.t===tab)});
  if(tab==="k"){b.style.display="none";return}
+ hideKB();
  b.style.display="";
  var l=curL();
  if(tab==="ai"){
@@ -131,14 +133,16 @@ function openP(){
  try{if(typeof sheet==="function")sheet("fftx")}catch(e){}
  sh.classList.add("on");
  var o=$("sh-ffc");if(o)o.classList.remove("on");
+ if(tab!=="k")hideKB();
  sync();body();
 }
-function closeP(){try{if(typeof sheet==="function")sheet()}catch(e){}sh.classList.remove("on")}
+function closeP(){hideKB();try{if(typeof sheet==="function")sheet()}catch(e){}sh.classList.remove("on")}
 window.FFTX={ap:ap,cur:curL,redraw:redraw,body:body,sync:sync,h:h,chip:chip,lab:lab,row:row,swatch:swatch,open:openP,close:closeP};
 
 $("txX").onclick=closeP;$("txV").onclick=closeP;
 $("txp").onclick=function(){go(-1)};$("txnx").onclick=function(){go(1)};
-$("txcl").onclick=function(){var i=$("txin");i.value="";i.focus()};
+$("txcl").onclick=function(){var i=$("txin");i.value="";if(tab==="k")i.focus()};
+$("txin").onfocus=function(){if(tab!=="k"){tab="k";body()}};
 $("txin").oninput=function(){
  var v=this.value;if(!v.trim())return;
  if(!FFC.L.length&&window.FFTX&&FFTX.addManual){FFTX.addManual(v.trim());return}
@@ -146,7 +150,7 @@ $("txin").oninput=function(){
 };
 $("txin").onblur=function(){sync()};
 sh.querySelectorAll(".tt[data-t]").forEach(function(x){
- x.onclick=function(){tab=x.dataset.t;body();if(tab==="k")$("txin").focus()};
+ x.onclick=function(){tab=x.dataset.t;body();if(tab==="k")$("txin").focus();else hideKB()};
 });
 
 document.addEventListener("click",function(e){
