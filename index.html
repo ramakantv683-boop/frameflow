@@ -1,183 +1,2289 @@
 <!DOCTYPE html>
-<html lang="hi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FRAMEFLOW</title>
-<style>
-*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#0f1014;color:#f2f3f7;overflow:hidden}
-button{background:none;border:0;color:inherit;font-size:12px}
-.scr{position:absolute;inset:0;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.scr.on{display:flex}
-.top{display:flex;align-items:center;justify-content:space-between;padding:14px}
-.logo{font-weight:800;letter-spacing:1px;font-size:20px}.logo b{color:#ff4f81}
-.exp{background:#ff4f81;color:#fff;border-radius:16px;padding:8px 16px;font-weight:700}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px}
-.tile{border-radius:16px;padding:16px 12px;text-align:left;font-weight:700;font-size:15px;min-height:100px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff}.tile small{font-weight:400;font-size:11px}
-.sec{padding:10px 14px;font-size:13px;opacity:.7}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px}.tools div{background:#1a1c23;border-radius:12px;padding:12px 4px;text-align:center;font-size:11px}.tools i{display:block;font-size:20px;font-style:normal;margin-bottom:4px}
-#sw{display:flex;justify-content:center;background:#000;padding:6px 0;flex:1;min-height:0}
-#stage{height:100%;max-height:48vh;aspect-ratio:9/16;position:relative;overflow:hidden;background:linear-gradient(160deg,#2b5876,#4e4376 55%,#c471ed)}
-#mw{position:absolute;inset:0}#mw img,#mw video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
-#caps{position:absolute;left:0;right:0;bottom:16%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 8px;touch-action:none}
-.line{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:2px 4px}
-.w{display:inline-block;border-radius:6px;padding:0 2px;user-select:none;-webkit-user-select:none}.w.sel{outline:2px solid #ff4f81}
-.w .in{display:inline-block;font-size:20px;line-height:1.25}
-.ios .in{font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.45);color:#fff}
-.ios .on .in{background:#ffd24a;color:#111!important;border-radius:8px;padding:0 6px}
-.nor .in{font-weight:700;color:#fff;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000}
-.reel .w:not(.on):not(.past){opacity:.12}
-.ctl{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:11px}
-#play{width:36px;height:36px;border-radius:50%;background:#fff;color:#000;font-size:15px;flex:none}
-#seek{flex:1;accent-color:#ff4f81}
-.bar{display:flex;overflow-x:auto;gap:4px;padding:8px 6px;border-top:1px solid #23252d}.bar button{flex:0 0 68px;padding:6px 0;text-align:center}.bar i{display:block;font-style:normal;font-size:21px;margin-bottom:3px}.bar .hot{color:#ff4f81}
-.sheet{position:absolute;left:0;right:0;bottom:0;height:52%;background:#16181f;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .25s;display:flex;flex-direction:column;z-index:5;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -8px 30px rgba(0,0,0,.5)}.sheet.on{transform:none}
-.sh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-weight:700;font-size:14px}
-.sb{padding:0 14px 14px;overflow-y:auto;flex:1}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chip{background:#23262f;border-radius:16px;padding:8px 13px;font-size:12px}.chip.on{background:#ff4f81;color:#fff}
-.lbl{font-size:11px;opacity:.65;margin:8px 0 4px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.card{background:#23262f;border-radius:10px;aspect-ratio:1;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;border:2px solid transparent}.card.on{border-color:#ff4f81}
-.card span{position:absolute;bottom:2px;font-size:8px;text-shadow:0 0 3px #000}
-.card .pv{position:absolute;inset:0;background:linear-gradient(135deg,#f6d365,#fda085 40%,#5f72bd 70%,#9b23ea);background-size:cover}
-.card .pv.im{background-size:cover;background-position:center}
-.sw{width:28px;height:28px;border-radius:50%;border:2px solid #fff3}
-textarea,input[type=text]{width:100%;background:#23262f;color:#fff;border:0;border-radius:8px;padding:9px;font-size:14px}
-.file{display:inline-block;background:#23262f;border-radius:10px;padding:11px 14px;font-size:13px;margin:0 6px 8px 0}
-#toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#000c;padding:7px 13px;border-radius:14px;font-size:12px;opacity:0;transition:.3s;z-index:9;pointer-events:none}
-@keyframes a0{0%{transform:scale(0)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
-@keyframes a1{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
-@keyframes a2{from{opacity:0}to{opacity:1}}
-@keyframes a3{from{transform:scale(3);opacity:0}to{transform:none;opacity:1}}
-@keyframes a4{0%{transform:translateY(-40px)}50%{transform:translateY(0)}70%{transform:translateY(-12px)}100%{transform:none}}
-@keyframes a5{from{transform:rotateX(90deg)}to{transform:none}}
-@keyframes a6{from{filter:blur(10px);opacity:0}to{filter:none;opacity:1}}
-@keyframes a7{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
-@keyframes a8{from{transform:rotate(-360deg) scale(0)}to{transform:none}}
-@keyframes a9{from{transform:translateY(-60px) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes a10{0%{transform:translate(3px,-2px);filter:hue-rotate(90deg)}30%{transform:translate(-3px,2px)}60%{transform:translate(2px,1px);filter:hue-rotate(-60deg)}100%{transform:none;filter:none}}
-@keyframes a11{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-.s0 .in{color:#39ff14!important;text-shadow:0 0 10px #39ff14}.s1 .in{font-weight:900;font-family:Impact,sans-serif}
-.s2 .in{color:#ffb86b!important;font-family:Georgia,serif;font-style:italic}.s3 .in{color:#fff}
-.s4 .in{color:#ff6a00!important;text-shadow:0 0 12px #f00}.s5 .in{color:#9be7ff!important;text-shadow:0 0 10px #0af}
-.s6 .in{color:#ffd24a!important;font-family:Georgia,serif;font-weight:700}.s7 .in{font-family:"Comic Sans MS",cursive;-webkit-text-stroke:1px #000}
-.s8 .in{color:#0f0!important;font-family:ui-monospace,monospace;background:#000a;padding:0 4px}.s9 .in{color:#ffb3d9!important}
-</style></head><body>
-<div id="toast"></div>
-<div class="scr on" id="home">
- <div class="top"><div class="logo">FRAME<b>FLOW</b></div></div>
- <div class="tiles">
-  <button class="tile" style="background:linear-gradient(135deg,#ff4f81,#ff8a5c)" onclick="openEd('edit','media')">🎬 VIDEO<small>Naya video project</small></button>
-  <button class="tile" style="background:linear-gradient(135deg,#5f72bd,#9b23ea)" onclick="openEd('reel','media')">✨ TYPOGRAPHY REELS<small>Image + audio + text</small></button>
-  <button class="tile" style="background:linear-gradient(135deg,#11998e,#38ef7d)" onclick="openEd('edit','cap')">💬 AUTO CAPTIONS<small>Hindi · English · Hinglish</small></button>
-  <button class="tile" style="background:linear-gradient(135deg,#f7971e,#ffd200);color:#222" onclick="openEd('edit','fx')">🎞 EFFECTS<small>120 image effects</small></button>
- </div>
- <div class="sec">Tools</div>
- <div class="tools"><div><i>✂️</i>Trim</div><div><i>🎵</i>Music</div><div><i>🎞</i>Effects</div><div><i>🔲</i>Canvas</div><div><i>⚡</i>Speed</div><div><i>🎨</i>Filters</div><div><i>🔊</i>Voice</div><div><i>➕</i>More</div></div>
-</div>
-<div class="scr" id="ed">
- <div class="top"><button onclick="goHome()" style="font-size:22px">✕</button><span style="font-size:12px;opacity:.7">1080p</span><button class="exp" onclick="toast('Export agle step mein aayega')">Export</button></div>
- <div id="sw"><div id="stage"><div id="mw"><video id="vid" playsinline></video><img id="bg" alt=""></div><div id="caps" class="ios"></div></div></div>
- <div class="ctl"><button id="play" onclick="togglePlay()">⏸</button><input type="range" id="seek" min="0" max="1000" value="0" oninput="seekTo(this.value)"><span id="tm">0:00</span></div>
- <div class="bar">
-  <button class="hot" onclick="sheet('media')"><i>📂</i>Media</button>
-  <button class="hot" onclick="sheet('cap')"><i>💬</i>Captions</button>
-  <button class="hot" onclick="sheet('tpl')"><i>✨</i>Templates</button>
-  <button class="hot" onclick="sheet('fx')"><i>🎞</i>Effects</button>
-  <button class="hot" onclick="sheet('txt')"><i>✍️</i>Edit text</button>
-  <button onclick="toast('Trim jald aayega')"><i>✂️</i>Trim</button>
-  <button onclick="toast('Music jald aayega')"><i>🎵</i>Music</button>
- </div>
- <div class="sheet" id="sh-media"><div class="sh">Media chuno<button onclick="sheet()">✕</button></div><div class="sb">
-  <label class="file">🎬 Video chuno<input type="file" accept="video/*" hidden onchange="setVid(this)"></label>
-  <label class="file">🖼 Image chuno<input type="file" accept="image/*" hidden onchange="setImg(this)"></label>
-  <label class="file">🎵 Audio chuno<input type="file" accept="audio/*" hidden onchange="setAud(this)"></label>
-  <div class="lbl" id="mi">Abhi kuch nahi chuna. Demo background dikh raha hai.</div></div></div>
- <div class="sheet" id="sh-cap"><div class="sh">Auto Captions<button onclick="sheet()">✕</button></div><div class="sb">
-  <div class="lbl">Language</div><div class="chips" id="langs"></div>
-  <div class="lbl">Caption style</div><div class="chips" id="styles"></div>
-  <div class="lbl">Caption text (type ya paste karo)</div><textarea id="gt" rows="3"></textarea>
-  <button class="exp" style="width:100%;margin:8px 0" onclick="gen()">Captions banao</button>
-  <div class="lbl">Select karo</div><div class="chips" id="selmode"></div>
-  <div class="lbl" style="color:#ffd24a" id="selinfo">Video par word dabao. Select hua word drag karke sirf wahi hilega.</div>
-  <div class="lbl">Font</div><div class="chips" id="fonts"></div>
-  <div class="lbl">Style</div><div class="chips"><button class="chip" onclick="sty('b')">Bold</button><button class="chip" onclick="sty('hl')">Highlight</button><button class="chip" onclick="sty('reset')">Position reset</button></div>
-  <div class="lbl">Color</div><div class="chips" id="cols"></div></div></div>
- <div class="sheet" id="sh-tpl"><div class="sh"><span>Text animations <small id="tcount"></small></span><button onclick="sheet()">✕</button></div><div class="sb"><div class="grid" id="tgrid"></div></div></div>
- <div class="sheet" id="sh-fx"><div class="sh"><span>Image effects <small id="fcount"></small></span><button onclick="sheet()">✕</button></div><div class="sb"><div class="grid" id="fgrid"></div></div></div>
- <div class="sheet" id="sh-txt"><div class="sh">Text sudharo / jodo<button onclick="sheet()">✕</button></div><div class="sb">
-  <div class="lbl">Text theek karo (1 line = 3 words)</div><textarea id="ta" rows="4" oninput="editText()"></textarea>
-  <div class="lbl">Naya caption jodo</div><input type="text" id="man" placeholder="Yahan likho"><button class="exp" style="margin-top:8px" onclick="addMan()">Jodo</button></div></div>
-</div>
-<script>
-const $=id=>document.getElementById(id);
-const TXT={Hindi:"आज का दिन बहुत खास है मेरे दोस्त",English:"Today is a really special day my friend",Hinglish:"Aaj ka din bahut special hai yaar"};
-const EMO=["🔥","✨","😍","🎉"];
-const FONTS={Sans:"system-ui",Serif:"Georgia,serif",Mono:"ui-monospace,monospace",Script:"'Comic Sans MS',cursive",Impact:"Impact,sans-serif"};
-const COLS=["#ffffff","#ffd24a","#ff4f81","#39ff14","#00cfff","#ff6a00","#c471ed"];
-const ANIM=["Pop","Slide Up","Fade","Zoom","Bounce","Flip","Blur In","Shake","Spin","Drop","Glitch","Wave"];
-const STY=["Neon","Bold","Retro","Clean","Fire","Ice","Gold","Comic","Mono","Pastel"];
-const FXB=[["Original",""],["Vivid","saturate(1.7)"],["Mono","grayscale(1)"],["Sepia","sepia(.9)"],["Warm","sepia(.4) saturate(1.4)"],["Cool","saturate(1.2) hue-rotate(160deg)"],["Noir","grayscale(1) contrast(1.5)"],["Fade","contrast(.8) brightness(1.2) saturate(.7)"],["Dream","blur(.6px) brightness(1.1) saturate(1.3)"],["Pop","contrast(1.3) saturate(1.5)"]];
-const vid=$("vid");
-let S={mode:"edit",lang:"Hinglish",style:"ios",sel:"word",lines:[],act:-1,play:true,tpl:null,picked:new Set(),aud:null,dur:8,t:0,tot:0,hasVid:false,img:""};
-function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1500)}
-function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id))}
-function sheet(n){document.querySelectorAll(".sheet").forEach(s=>s.classList.toggle("on",!!n&&s.id==="sh-"+n))}
-function goHome(){sheet();show("home")}
-function openEd(m,sh){S.mode=m;show("ed");if(!S.lines.length)gen(true);if(m==="reel"&&!S.tpl)S.tpl={a:0,s:0};render();sheet(sh)}
-function mk(t){return{t,dx:0,dy:0,font:"Sans",b:false,hl:false,col:null}}
-function gen(q){const ws=($("gt").value.trim()||TXT[S.lang]).split(/\s+/);const L=[];for(let i=0;i<ws.length;i+=3){const ln=ws.slice(i,i+3).map(mk);if(S.style==="ios")ln[ln.length-1].e=EMO[(i/3)%4];L.push(ln)}S.lines=L;S.picked.clear();render();syncTa();if(!q)toast("Captions ban gaye")}
-function render(){const c=$("caps");c.className=(S.style==="ios"?"ios":"nor")+(S.mode==="reel"?" reel":"");c.innerHTML="";let n=0;
- S.lines.forEach((ln,li)=>{const L=document.createElement("div");L.className="line";
-  ln.forEach((w,wi)=>{const id=li+"-"+wi;const o=document.createElement("span");o.className="w"+(S.picked.has(id)?" sel":"");o.dataset.id=id;o.dataset.n=n++;
-   o.style.transform=`translate(${w.dx}px,${w.dy}px)`;
-   const i=document.createElement("i");i.className="in "+(S.tpl?"s"+S.tpl.s:"");i.textContent=w.t+(w.e&&S.style==="ios"?" "+w.e:"");
-   i.style.fontFamily=FONTS[w.font];if(w.b)i.style.fontWeight=900;if(w.col)i.style.color=w.col;
-   if(w.hl){i.style.background="#ffd24a";i.style.color="#111";i.style.borderRadius="6px";i.style.padding="0 5px"}
-   o.appendChild(i);L.appendChild(o)});c.appendChild(L)});
- S.tot=n;S.act=-2;mark()}
-function curT(){return S.hasVid?vid.currentTime:(S.aud?S.aud.currentTime:S.t)}
-function mark(){if(!S.tot)return;const t=curT();let a=Math.min(S.tot-1,Math.floor(t/S.dur*S.tot));if(t<=0&&!S.play)a=-1;if(a===S.act)return;S.act=a;
- document.querySelectorAll(".w").forEach(o=>{const n=+o.dataset.n;o.classList.toggle("on",n===a);o.classList.toggle("past",n<a);const i=o.firstChild;i.style.animation="none";if(n===a&&S.tpl){void i.offsetWidth;i.style.animation=`a${S.tpl.a} .6s both`}})}
-const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
-setInterval(()=>{if(S.play&&!S.hasVid&&!S.aud){S.t+=.1;if(S.t>=S.dur)S.t=0}
- const t=curT();$("seek").value=Math.min(1000,t/S.dur*1000);$("tm").textContent=fmt(t)+" / "+fmt(S.dur);mark()},100);
-function togglePlay(){S.play=!S.play;$("play").textContent=S.play?"⏸":"⏯";if(S.hasVid)S.play?vid.play():vid.pause();if(S.aud)S.play?S.aud.play():S.aud.pause()}
-function seekTo(v){const t=v/1000*S.dur;if(S.hasVid)vid.currentTime=t;else if(S.aud)S.aud.currentTime=t;else S.t=t;S.act=-2;mark()}
-function setVid(i){const f=i.files[0];if(!f)return;vid.src=URL.createObjectURL(f);vid.style.display="block";$("bg").style.display="none";S.hasVid=true;vid.loop=true;vid.onloadedmetadata=()=>{S.dur=vid.duration||8};vid.play().catch(()=>{});S.play=true;$("play").textContent="⏸";$("mi").textContent="Video: "+f.name}
-function setImg(i){const f=i.files[0];if(!f)return;if(S.hasVid){vid.pause();S.hasVid=false;vid.style.display="none"}S.img=URL.createObjectURL(f);const b=$("bg");b.src=S.img;b.style.display="block";$("mi").textContent="Image: "+f.name;fxCards()}
-function setAud(i){const f=i.files[0];if(!f)return;if(S.aud)S.aud.pause();const a=new Audio(URL.createObjectURL(f));a.loop=true;a.onloadedmetadata=()=>{S.dur=a.duration||8};S.aud=a;if(S.play)a.play().catch(()=>{});$("mi").textContent="Audio: "+f.name}
-/* select + drag */
-let drag=null;
-$("caps").addEventListener("pointerdown",e=>{const o=e.target.closest(".w");if(!o)return;const id=o.dataset.id,li=id.split("-")[0];
- if(S.sel==="line"){const ids=S.lines[li].map((_,j)=>li+"-"+j);const all=ids.every(x=>S.picked.has(x));if(!all&&!S.picked.has(id))S.picked.clear();ids.forEach(x=>all?S.picked.delete(x):S.picked.add(x))}
- else if(!S.picked.has(id)){S.picked.clear();S.picked.add(id)}
- document.querySelectorAll(".w").forEach(x=>x.classList.toggle("sel",S.picked.has(x.dataset.id)));
- $("selinfo").textContent=S.picked.size+" select hue. Drag karo, sirf ye hilenge.";
- if(S.picked.has(id)){drag={x:e.clientX,y:e.clientY};$("caps").setPointerCapture(e.pointerId)}});
-$("caps").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
- S.picked.forEach(id=>{const[l,w]=id.split("-").map(Number);const W=S.lines[l][w];W.dx+=dx;W.dy+=dy;document.querySelector(`.w[data-id="${id}"]`).style.transform=`translate(${W.dx}px,${W.dy}px)`})});
-addEventListener("pointerup",()=>drag=null);addEventListener("pointercancel",()=>drag=null);
-function each(f){S.picked.forEach(id=>{const[l,w]=id.split("-").map(Number);f(S.lines[l][w])})}
-function sty(k){if(!S.picked.size)return toast("Pehle word ya line select karo");each(w=>{if(k==="b")w.b=!w.b;if(k==="hl")w.hl=!w.hl;if(k==="reset"){w.dx=0;w.dy=0}});render()}
-function chips(id,arr,get,set){const e=$(id);e.innerHTML="";arr.forEach(a=>{const b=document.createElement("button");b.className="chip"+(get(a)?" on":"");b.textContent=a.label||a;b.onclick=()=>{set(a);chips(id,arr,get,set)};e.appendChild(b)})}
-chips("langs",["Hindi","English","Hinglish"],a=>S.lang===a,a=>{S.lang=a;$("gt").value=TXT[a];gen()});
-chips("styles",[{label:"iOS style",v:"ios"},{label:"Normal",v:"nor"}],a=>S.style===a.v,a=>{S.style=a.v;gen()});
-chips("selmode",[{label:"Word",v:"word"},{label:"Line",v:"line"}],a=>S.sel===a.v,a=>{S.sel=a.v;S.picked.clear();render()});
-chips("fonts",Object.keys(FONTS),a=>false,a=>{if(!S.picked.size)return toast("Pehle word ya line select karo");each(w=>w.font=a);render()});
-$("cols").innerHTML=COLS.map(c=>`<button class="sw" style="background:${c}" data-c="${c}"></button>`).join("");
-$("cols").onclick=e=>{const c=e.target.dataset.c;if(!c)return;if(!S.picked.size)return toast("Pehle word ya line select karo");each(w=>w.col=c);render()};
-/* templates + effects */
-const T=[];ANIM.forEach((a,i)=>STY.forEach((s,j)=>T.push({a:i,s:j,n:a+" "+s})));
-$("tcount").textContent="("+T.length+")";
-$("tgrid").innerHTML=T.map((t,k)=>`<button class="card" data-k="${k}"><div class="s${t.s}" style="font-size:18px"><i class="in" style="display:inline-block;color:#fff;animation:a${t.a} 1.4s infinite">Aa</i></div><span>${t.n}</span></button>`).join("");
-$("tgrid").onclick=e=>{const c=e.target.closest(".card");if(!c)return;const t=T[+c.dataset.k];S.tpl={a:t.a,s:t.s};S.mode="reel";render();document.querySelectorAll("#tgrid .card").forEach(x=>x.classList.toggle("on",x===c));toast("Laga: "+t.n)};
-const FX=[];for(let h=0;h<12;h++)FXB.forEach(([n,f])=>FX.push({n:n+(h?" "+(h<10?"0":"")+h:""),f:`${f} hue-rotate(${h*30}deg)`}));
-$("fcount").textContent="("+FX.length+")";
-function fxCards(){$("fgrid").innerHTML=FX.map((f,k)=>`<button class="card" data-k="${k}"><div class="pv${S.img?" im":""}" style="filter:${f.f};${S.img?`background-image:url(${S.img})`:""}"></div><span>${f.n}</span></button>`).join("")}
-fxCards();
-$("fgrid").onclick=e=>{const c=e.target.closest(".card");if(!c)return;const f=FX[+c.dataset.k];$("mw").style.filter=f.f;document.querySelectorAll("#fgrid .card").forEach(x=>x.classList.toggle("on",x===c));toast("Effect: "+f.n)};
-/* text */
-function syncTa(){$("ta").value=S.lines.map(l=>l.map(w=>w.t).join(" ")).join("\n")}
-function editText(){const ws=$("ta").value.split(/\s+/).filter(Boolean);const L=[];for(let i=0;i<ws.length;i+=3)L.push(ws.slice(i,i+3).map(mk));S.lines=L;S.picked.clear();render()}
-function addMan(){const v=$("man").value.trim();if(!v)return;v.split(/\s+/).forEach(t=>{const l=S.lines[S.lines.length-1];if(l&&l.length<3)l.push(mk(t));else S.lines.push([mk(t)])});$("man").value="";render();syncTa();toast("Caption jud gaya")}
-$("gt").value=TXT.Hinglish;
-</script></body></html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>FRAMEFLOW</title>
+  <style>
+    :root {
+      --bg-canvas: #000000;
+      --bg-surface: #111113;
+      --bg-elevated: #18181b;
+      --bg-drawer: #0a0a0b;
+      --bg-nav: #09090b;
+      --border-hairline: #27272a;
+      --border-strong: #3f3f46;
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent-yellow: #ffd24a;
+      --accent-yellow-hover: #f5c332;
+      --status-green: #22c55e;
+      --status-red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      font-family: system-ui, -apple-system, Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      overflow: hidden;
+    }
+
+    button {
+      background: none;
+      border: 0;
+      color: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .press {
+      transition: transform 0.12s ease, opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .press:active {
+      transform: scale(0.97);
+    }
+
+    body.cool-mode * {
+      transition-duration: 0.01s !important;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Screens */
+    .scr {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--bg-canvas);
+    }
+    .scr.on {
+      display: flex;
+    }
+
+    /* Home Layout */
+    #home {
+      overflow-y: auto;
+      padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .ff-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(0, 0, 0, 0.96);
+      padding: 12px 16px;
+    }
+
+    .ff-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ff-menu-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .ff-logo {
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #fff;
+    }
+
+    .ff-logo-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-yellow);
+      display: inline-block;
+    }
+
+    .ff-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ff-api-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 7px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .ff-api-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .ff-main {
+      padding: 18px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .ff-hero-btn {
+      width: 100%;
+      border-radius: 12px;
+      background: var(--accent-yellow);
+      color: #000000;
+      padding: 15px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .ff-hero-btn:hover {
+      background: var(--accent-yellow-hover);
+    }
+
+    .ff-aspects {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .ff-aspect-chip {
+      flex: 1 0 auto;
+      min-width: 72px;
+      border-radius: 9px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .ff-aspect-chip.on {
+      border-color: #ffffff;
+      background: var(--bg-elevated);
+      color: #ffffff;
+    }
+
+    .ff-aspect-box {
+      display: inline-block;
+      border-radius: 1.5px;
+      border: 1.4px solid var(--text-muted);
+    }
+    .ff-aspect-chip.on .ff-aspect-box {
+      border-color: var(--accent-yellow);
+    }
+
+    .ff-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .ff-sec-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .ff-sec-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .ff-tools-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .ff-tool-btn {
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 13px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .ff-drafts-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .ff-drafts-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ff-drafts-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .ff-drafts-count {
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .ff-add-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-yellow);
+    }
+
+    .ff-search-wrap {
+      margin-bottom: 10px;
+    }
+
+    .ff-search-input {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: #ffffff;
+      padding: 9px 12px;
+      font-size: 12px;
+      outline: none;
+    }
+    .ff-search-input:focus {
+      border-color: var(--accent-yellow);
+    }
+
+    .ff-filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+      padding-bottom: 2px;
+    }
+
+    .ff-filter-pill {
+      flex: 0 0 auto;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      padding: 6px 13px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .ff-filter-pill.on {
+      border-color: #ffffff;
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .ff-draft-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .ff-draft-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 10px;
+    }
+
+    .ff-draft-open {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .ff-draft-thumb {
+      position: relative;
+      width: 64px;
+      height: 54px;
+      flex: none;
+      border-radius: 9px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .ff-thumb-aspect {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.78);
+      padding: 1px 4px;
+      font-size: 8px;
+      font-weight: 800;
+      color: var(--accent-yellow);
+    }
+
+    .ff-thumb-dur {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.82);
+      padding: 1px 4px;
+      font-size: 8px;
+      font-weight: 700;
+      color: #e4e4e7;
+    }
+
+    .ff-draft-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ff-draft-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ff-draft-sub {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ff-draft-more {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ff-draft-more:hover {
+      background: var(--bg-elevated);
+      color: #ffffff;
+    }
+
+    .ff-empty {
+      border-radius: 12px;
+      border: 1px dashed var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 28px 16px;
+      text-align: center;
+    }
+
+    /* Bottom Nav on Home */
+    .ff-bottomnav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-nav);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .ff-bottomnav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 7px 6px;
+    }
+
+    .ff-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 12px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .ff-nav-btn.on {
+      color: var(--accent-yellow);
+    }
+
+    /* Slide-out 3-Line Drawer */
+    .ff-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.78);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .ff-backdrop.on {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ff-drawer {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+      width: 86vw;
+      max-width: 340px;
+      background: var(--bg-drawer);
+      border-right: 1px solid var(--border-hairline);
+      transform: translateX(-100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .ff-drawer.on {
+      transform: translateX(0);
+    }
+
+    .ff-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .ff-drawer-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .ff-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .ff-drawer-sec {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .ff-drawer-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ff-drawer-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+    }
+
+    .ff-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      padding: 3px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .ff-badge.saved {
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--status-green);
+    }
+
+    .ff-drawer-desc {
+      margin-top: 6px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .ff-key-wrap {
+      position: relative;
+      margin-top: 10px;
+    }
+
+    .ff-key-input {
+      width: 100%;
+      border-radius: 9px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: #ffffff;
+      padding: 10px 54px 10px 11px;
+      font-size: 12px;
+      outline: none;
+    }
+    .ff-key-input:focus {
+      border-color: var(--accent-yellow);
+    }
+
+    .ff-key-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 3px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--accent-yellow);
+    }
+
+    .ff-key-btns {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .ff-btn-yellow {
+      flex: 1;
+      border-radius: 9px;
+      background: var(--accent-yellow);
+      color: #000000;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .ff-btn-ghost {
+      border-radius: 9px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ff-cool-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ff-switch {
+      width: 44px;
+      height: 24px;
+      flex: none;
+      border-radius: 999px;
+      background: var(--border-hairline);
+      position: relative;
+      transition: background-color 0.18s ease;
+    }
+    .ff-switch.on {
+      background: var(--accent-yellow);
+    }
+
+    .ff-switch-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+    .ff-switch.on .ff-switch-thumb {
+      transform: translateX(20px);
+      background: #000000;
+    }
+
+    .ff-qual-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ff-qual-btn {
+      border-radius: 9px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      padding: 8px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .ff-qual-btn.on {
+      border-color: var(--accent-yellow);
+      background: rgba(255, 210, 74, 0.12);
+      color: var(--accent-yellow);
+    }
+
+    .ff-info-rows {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .ff-info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ff-drawer-foot {
+      border-top: 1px solid var(--border-hairline);
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Draft Action Sheet & Modal */
+    .ff-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-hairline);
+      border-radius: 18px 18px 0 0;
+      padding: 12px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateY(105%);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ff-sheet.on {
+      transform: translateY(0);
+    }
+
+    .ff-sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 0 auto 12px;
+    }
+
+    .ff-sheet-item {
+      width: 100%;
+      border-radius: 11px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      color: #ffffff;
+      padding: 12px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      margin-top: 8px;
+    }
+    .ff-sheet-item.danger {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+    }
+
+    .ff-modal-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .ff-modal-wrap.on {
+      display: flex;
+    }
+
+    .ff-modal-box {
+      width: 100%;
+      max-width: 320px;
+      border-radius: 16px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 18px;
+    }
+
+    /* Existing Editor Styles (#ed) */
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+    }
+    .exp {
+      background: #ff4f81;
+      color: #fff;
+      border-radius: 16px;
+      padding: 8px 16px;
+      font-weight: 700;
+    }
+    #sw {
+      display: flex;
+      justify-content: center;
+      background: #000;
+      padding: 6px 0;
+      flex: 1;
+      min-height: 0;
+    }
+    #stage {
+      height: 100%;
+      max-height: 48vh;
+      aspect-ratio: 9/16;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(160deg, #2b5876, #4e4376 55%, #c471ed);
+    }
+    #mw {
+      position: absolute;
+      inset: 0;
+    }
+    #mw img, #mw video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    #caps {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 16%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 0 8px;
+      touch-action: none;
+    }
+    .line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      padding: 2px 4px;
+    }
+    .w {
+      display: inline-block;
+      border-radius: 6px;
+      padding: 0 2px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .w.sel {
+      outline: 2px solid #ff4f81;
+    }
+    .w .in {
+      display: inline-block;
+      font-size: 20px;
+      line-height: 1.25;
+    }
+    .ios .in {
+      font-weight: 800;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      color: #fff;
+    }
+    .ios .on .in {
+      background: #ffd24a;
+      color: #111 !important;
+      border-radius: 8px;
+      padding: 0 6px;
+    }
+    .nor .in {
+      font-weight: 700;
+      color: #fff;
+      text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000;
+    }
+    .reel .w:not(.on):not(.past) {
+      opacity: 0.12;
+    }
+    .ctl {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      font-size: 11px;
+    }
+    #play {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #fff;
+      color: #000;
+      font-size: 15px;
+      flex: none;
+    }
+    #seek {
+      flex: 1;
+      accent-color: #ff4f81;
+    }
+    .bar {
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      padding: 8px 6px;
+      border-top: 1px solid #23252d;
+    }
+    .bar button {
+      flex: 0 0 68px;
+      padding: 6px 0;
+      text-align: center;
+    }
+    .bar i {
+      display: block;
+      font-style: normal;
+      font-size: 21px;
+      margin-bottom: 3px;
+    }
+    .bar .hot {
+      color: #ff4f81;
+    }
+    .sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 52%;
+      background: #16181f;
+      border-radius: 18px 18px 0 0;
+      transform: translateY(105%);
+      transition: transform 0.25s;
+      display: flex;
+      flex-direction: column;
+      z-index: 5;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.5);
+    }
+    .sheet.on {
+      transform: none;
+    }
+    .sh {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .sb {
+      padding: 0 14px 14px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .chip {
+      background: #23262f;
+      border-radius: 16px;
+      padding: 8px 13px;
+      font-size: 12px;
+    }
+    .chip.on {
+      background: #ff4f81;
+      color: #fff;
+    }
+    .lbl {
+      font-size: 11px;
+      opacity: 0.65;
+      margin: 8px 0 4px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .card {
+      background: #23262f;
+      border-radius: 10px;
+      aspect-ratio: 1;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid transparent;
+    }
+    .card.on {
+      border-color: #ff4f81;
+    }
+    .card span {
+      position: absolute;
+      bottom: 2px;
+      font-size: 8px;
+      text-shadow: 0 0 3px #000;
+    }
+    .card .pv {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #f6d365, #fda085 40%, #5f72bd 70%, #9b23ea);
+      background-size: cover;
+    }
+    .card .pv.im {
+      background-size: cover;
+      background-position: center;
+    }
+    .sw {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #fff3;
+    }
+    textarea, input[type=text] {
+      width: 100%;
+      background: #23262f;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 9px;
+      font-size: 14px;
+    }
+    .file {
+      display: inline-block;
+      background: #23262f;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13px;
+      margin: 0 6px 8px 0;
+    }
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #18181b;
+      border: 1px solid #27272a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.25s;
+      z-index: 90;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @keyframes a0{0%{transform:scale(0)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
+    @keyframes a1{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+    @keyframes a2{from{opacity:0}to{opacity:1}}
+    @keyframes a3{from{transform:scale(3);opacity:0}to{transform:none;opacity:1}}
+    @keyframes a4{0%{transform:translateY(-40px)}50%{transform:translateY(0)}70%{transform:translateY(-12px)}100%{transform:none}}
+    @keyframes a5{from{transform:rotateX(90deg)}to{transform:none}}
+    @keyframes a6{from{filter:blur(10px);opacity:0}to{filter:none;opacity:1}}
+    @keyframes a7{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+    @keyframes a8{from{transform:rotate(-360deg) scale(0)}to{transform:none}}
+    @keyframes a9{from{transform:translateY(-60px) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
+    @keyframes a10{0%{transform:translate(3px,-2px);filter:hue-rotate(90deg)}30%{transform:translate(-3px,2px)}60%{transform:translate(2px,1px);filter:hue-rotate(-60deg)}100%{transform:none;filter:none}}
+    @keyframes a11{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+    .s0 .in{color:#39ff14!important;text-shadow:0 0 10px #39ff14}.s1 .in{font-weight:900;font-family:Impact,sans-serif}
+    .s2 .in{color:#ffb86b!important;font-family:Georgia,serif;font-style:italic}.s3 .in{color:#fff}
+    .s4 .in{color:#ff6a00!important;text-shadow:0 0 12px #f00}.s5 .in{color:#9be7ff!important;text-shadow:0 0 10px #0af}
+    .s6 .in{color:#ffd24a!important;font-family:Georgia,serif;font-weight:700}.s7 .in{font-family:"Comic Sans MS",cursive;-webkit-text-stroke:1px #000}
+    .s8 .in{color:#0f0!important;font-family:ui-monospace,monospace;background:#000a;padding:0 4px}.s9 .in{color:#ffb3d9!important}
+  </style>
+</head>
+<body>
+  <div id="toast"></div>
+
+  <!-- ===================================================================
+       PRO STUDIO HOME SCREEN (#home)
+  ==================================================================== -->
+  <div class="scr on" id="home">
+    <header class="ff-topbar">
+      <div class="ff-brand">
+        <button class="ff-menu-btn press" onclick="openProDrawer()" aria-label="Open settings menu">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="6.5" x2="20" y2="6.5" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17.5" x2="20" y2="17.5" />
+          </svg>
+        </button>
+        <div class="ff-logo">
+          <span>FRAMEFLOW</span>
+          <span class="ff-logo-dot"></span>
+        </div>
+      </div>
+
+      <div class="ff-top-actions">
+        <button class="ff-api-pill press" onclick="openProDrawer(true)" title="Groq Whisper API Key">
+          <span id="ffHeaderApiDot" class="ff-api-dot"></span>
+          <span id="ffHeaderApiText">API</span>
+        </button>
+        <button class="ff-menu-btn press" onclick="toggleDraftSearch()" aria-label="Search drafts">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="ff-main">
+      <!-- Primary CTA + Aspect Ratio Chips -->
+      <section>
+        <button class="ff-hero-btn press" onclick="startProProject()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>New Project</span>
+        </button>
+        <div class="ff-aspects no-scrollbar" id="ffAspectChips"></div>
+      </section>
+
+      <!-- Studio Tools Grid -->
+      <section>
+        <div class="ff-sec-head">
+          <span class="ff-sec-title">Studio Tools</span>
+          <span class="ff-sec-sub" id="ffQualityLabel">1080p 60fps</span>
+        </div>
+        <div class="ff-tools-grid">
+          <button class="ff-tool-btn press" onclick="openEd('edit','cap')">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffd24a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2.5" />
+              <line x1="6" y1="10" x2="12" y2="10" />
+              <line x1="6" y1="14" x2="16" y2="14" />
+            </svg>
+            <span>Captions</span>
+          </button>
+
+          <button class="ff-tool-btn press" onclick="openEd('reel','media')">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 7 4 4 20 4 20 7" />
+              <line x1="9" y1="20" x2="15" y2="20" />
+              <line x1="12" y1="4" x2="12" y2="20" />
+            </svg>
+            <span>Reels</span>
+          </button>
+
+          <button class="ff-tool-btn press" onclick="openEd('edit','fx')">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z" />
+            </svg>
+            <span>Effects</span>
+          </button>
+
+          <button class="ff-tool-btn press" onclick="openEd('edit','media')">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <polygon points="10 9 15 12 10 15 10 9" />
+            </svg>
+            <span>Media</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Recent Drafts -->
+      <section id="ffDraftsSection">
+        <div class="ff-drafts-head">
+          <div class="ff-drafts-title-wrap">
+            <span class="ff-drafts-title">Recent Drafts</span>
+            <span class="ff-drafts-count" id="ffDraftCount">0</span>
+          </div>
+          <button class="ff-add-link press" onclick="openCreateDraftModal()">+ Add</button>
+        </div>
+
+        <div class="ff-search-wrap" id="ffSearchWrap" style="display:none">
+          <input
+            type="text"
+            id="ffSearchInput"
+            class="ff-search-input"
+            placeholder="Search drafts..."
+            oninput="renderDrafts()"
+          />
+        </div>
+
+        <div class="ff-filters no-scrollbar" id="ffFilterPills"></div>
+        <div class="ff-draft-list" id="ffDraftList"></div>
+
+        <div class="ff-empty" id="ffEmptyState" style="display:none">
+          <div style="font-size:13px;font-weight:700;color:#fff">No drafts found</div>
+          <div style="margin-top:4px;font-size:11px;color:#a1a1aa">Tap "+ New Project" above to start editing.</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="ff-bottomnav" aria-label="Bottom navigation">
+      <div class="ff-bottomnav-inner">
+        <button class="ff-nav-btn on press" data-nav="edit" onclick="handleBottomNav('edit')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="M10 9l5 3-5 3V9z" />
+          </svg>
+          <span>Edit</span>
+        </button>
+
+        <button class="ff-nav-btn press" data-nav="templates" onclick="handleBottomNav('templates')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+          </svg>
+          <span>Templates</span>
+        </button>
+
+        <button class="ff-nav-btn press" data-nav="projects" onclick="handleBottomNav('projects')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>Projects</span>
+        </button>
+
+        <button class="ff-nav-btn press" data-nav="settings" onclick="openProDrawer()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51H21a2 2 0 1 1 0 4h-.09c-.66 0-1.26.39-1.51 1z" />
+          </svg>
+          <span>Settings</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===================================================================
+       SLIDE-OUT 3-LINE SETTINGS & APP INFO DRAWER
+  ==================================================================== -->
+  <div class="ff-backdrop" id="ffDrawerBackdrop" onclick="closeProDrawer()"></div>
+  <aside class="ff-drawer" id="ffDrawerPanel" aria-label="Settings and App Info">
+    <div class="ff-drawer-head">
+      <div>
+        <div style="font-size:15px;font-weight:800;letter-spacing:-0.02em">Studio Settings</div>
+        <div style="font-size:11px;color:#a1a1aa">API, Export &amp; App Info</div>
+      </div>
+      <button class="ff-drawer-close press" onclick="closeProDrawer()" aria-label="Close settings">✕</button>
+    </div>
+
+    <div class="ff-drawer-body">
+      <!-- Groq Whisper API Key -->
+      <div class="ff-drawer-sec">
+        <div class="ff-drawer-label-row">
+          <span class="ff-drawer-label">Groq Whisper API Key</span>
+          <span class="ff-badge" id="ffDrawerApiBadge">
+            <span id="ffDrawerApiDot" style="width:6px;height:6px;border-radius:50%;background:#71717a"></span>
+            <span id="ffDrawerApiText">Not Set</span>
+          </span>
+        </div>
+        <p class="ff-drawer-desc">Saved locally in browser/device storage for Auto-Caption transcription.</p>
+
+        <div class="ff-key-wrap">
+          <input
+            type="password"
+            id="ffApiKeyInput"
+            class="ff-key-input"
+            placeholder="gsk_xxxxxxxxxxxxxxxx"
+            autocomplete="off"
+          />
+          <button type="button" class="ff-key-toggle" id="ffToggleKeyBtn" onclick="toggleApiKeyVis()">Show</button>
+        </div>
+
+        <div class="ff-key-btns">
+          <button type="button" class="ff-btn-yellow press" onclick="saveGroqKey()">Save Key</button>
+          <button type="button" class="ff-btn-ghost press" onclick="clearGroqKey()">Clear</button>
+        </div>
+      </div>
+
+      <!-- Cool Mode -->
+      <div class="ff-drawer-sec">
+        <div class="ff-cool-row">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:#fff">Cool Mode</div>
+            <div style="margin-top:2px;font-size:11px;color:#a1a1aa">Reduces animation overhead during long edits.</div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked="false"
+            class="ff-switch"
+            id="ffCoolSwitch"
+            onclick="toggleCoolMode()"
+          >
+            <span class="ff-switch-thumb"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Default Export Quality -->
+      <div class="ff-drawer-sec">
+        <span class="ff-drawer-label">Default Export Quality</span>
+        <div class="ff-qual-grid" id="ffQualityGrid"></div>
+      </div>
+
+      <!-- App Information -->
+      <div class="ff-drawer-sec">
+        <span class="ff-drawer-label">App Information</span>
+        <div class="ff-info-rows">
+          <div class="ff-info-row">
+            <span style="color:#a1a1aa">Version</span>
+            <span style="font-weight:700;color:#fff">2.0 Pro</span>
+          </div>
+          <div class="ff-info-row">
+            <span style="color:#a1a1aa">Engine</span>
+            <span style="font-weight:700;color:#ffd24a">FastExport Media3</span>
+          </div>
+          <div class="ff-info-row">
+            <span style="color:#a1a1aa">Local Storage</span>
+            <span style="font-weight:700;color:#fff" id="ffStorageUsage">0.8 KB used</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ff-drawer-foot">FRAMEFLOW Studio • Minimalist Edition</div>
+  </aside>
+
+  <!-- ===================================================================
+       DRAFT ACTION SHEET & MODAL
+  ==================================================================== -->
+  <div class="ff-backdrop" id="ffSheetBackdrop" onclick="closeDraftSheet()"></div>
+  <div class="ff-sheet" id="ffSheetPanel">
+    <div class="ff-sheet-handle"></div>
+    <div style="padding-bottom:10px;border-bottom:1px solid #27272a">
+      <div id="ffSheetTitle" style="font-size:14px;font-weight:800;color:#fff">Draft</div>
+      <div id="ffSheetMeta" style="margin-top:2px;font-size:11px;color:#a1a1aa">9:16 • 0:24</div>
+    </div>
+    <button class="ff-sheet-item press" onclick="openSelectedDraftInEditor()">Open in Editor</button>
+    <button class="ff-sheet-item press" onclick="renameSelectedDraft()">Rename Draft</button>
+    <button class="ff-sheet-item press" onclick="duplicateSelectedDraft()">Duplicate Draft</button>
+    <button class="ff-sheet-item danger press" onclick="deleteSelectedDraft()">Delete Draft</button>
+  </div>
+
+  <div class="ff-modal-wrap" id="ffModalWrap">
+    <div class="ff-modal-box">
+      <div id="ffModalTitle" style="font-size:15px;font-weight:800;color:#fff">Action</div>
+      <div id="ffModalDesc" style="margin-top:4px;font-size:11px;color:#a1a1aa"></div>
+      <input
+        type="text"
+        id="ffModalInput"
+        style="display:none;margin-top:12px;background:#000;border:1px solid #27272a;font-size:12px"
+      />
+      <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">
+        <button class="ff-btn-ghost press" onclick="closeProModal()">Cancel</button>
+        <button class="ff-btn-yellow press" id="ffModalConfirmBtn" style="flex:0 0 auto">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       EXISTING EDITOR SCREEN (#ed)
+  ==================================================================== -->
+  <div class="scr" id="ed">
+    <div class="top">
+      <button onclick="goHome()" style="font-size:22px">✕</button>
+      <span id="edResBadge" style="font-size:12px;opacity:.7">1080p</span>
+      <button class="exp" onclick="toast('Export agle step mein aayega')">Export</button>
+    </div>
+    <div id="sw">
+      <div id="stage">
+        <div id="mw">
+          <video id="vid" playsinline></video>
+          <img id="bg" alt="">
+        </div>
+        <div id="caps" class="ios"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <button id="play" onclick="togglePlay()">⏸</button>
+      <input type="range" id="seek" min="0" max="1000" value="0" oninput="seekTo(this.value)">
+      <span id="tm">0:00</span>
+    </div>
+    <div class="bar">
+      <button class="hot" onclick="sheet('media')"><i>📂</i>Media</button>
+      <button class="hot" onclick="sheet('cap')"><i>💬</i>Captions</button>
+      <button class="hot" onclick="sheet('tpl')"><i>✨</i>Templates</button>
+      <button class="hot" onclick="sheet('fx')"><i>🎞</i>Effects</button>
+      <button class="hot" onclick="sheet('txt')"><i>✍️</i>Edit text</button>
+      <button onclick="toast('Trim jald aayega')"><i>✂️</i>Trim</button>
+      <button onclick="toast('Music jald aayega')"><i>🎵</i>Music</button>
+    </div>
+    <div class="sheet" id="sh-media">
+      <div class="sh">Media chuno<button onclick="sheet()">✕</button></div>
+      <div class="sb">
+        <label class="file">🎬 Video chuno<input type="file" accept="video/*" hidden onchange="setVid(this)"></label>
+        <label class="file">🖼 Image chuno<input type="file" accept="image/*" hidden onchange="setImg(this)"></label>
+        <label class="file">🎵 Audio chuno<input type="file" accept="audio/*" hidden onchange="setAud(this)"></label>
+        <div class="lbl" id="mi">Abhi kuch nahi chuna. Demo background dikh raha hai.</div>
+      </div>
+    </div>
+    <div class="sheet" id="sh-cap">
+      <div class="sh">Auto Captions<button onclick="sheet()">✕</button></div>
+      <div class="sb">
+        <div class="lbl">Language</div><div class="chips" id="langs"></div>
+        <div class="lbl">Caption style</div><div class="chips" id="styles"></div>
+        <div class="lbl">Caption text (type ya paste karo)</div><textarea id="gt" rows="3"></textarea>
+        <button class="exp" style="width:100%;margin:8px 0" onclick="gen()">Captions banao</button>
+        <div class="lbl">Select karo</div><div class="chips" id="selmode"></div>
+        <div class="lbl" style="color:#ffd24a" id="selinfo">Video par word dabao. Select hua word drag karke sirf wahi hilega.</div>
+        <div class="lbl">Font</div><div class="chips" id="fonts"></div>
+        <div class="lbl">Style</div><div class="chips"><button class="chip" onclick="sty('b')">Bold</button><button class="chip" onclick="sty('hl')">Highlight</button><button class="chip" onclick="sty('reset')">Position reset</button></div>
+        <div class="lbl">Color</div><div class="chips" id="cols"></div>
+      </div>
+    </div>
+    <div class="sheet" id="sh-tpl">
+      <div class="sh"><span>Text animations <small id="tcount"></small></span><button onclick="sheet()">✕</button></div>
+      <div class="sb"><div class="grid" id="tgrid"></div></div>
+    </div>
+    <div class="sheet" id="sh-fx">
+      <div class="sh"><span>Image effects <small id="fcount"></small></span><button onclick="sheet()">✕</button></div>
+      <div class="sb"><div class="grid" id="fgrid"></div></div>
+    </div>
+    <div class="sheet" id="sh-txt">
+      <div class="sh">Text sudharo / jodo<button onclick="sheet()">✕</button></div>
+      <div class="sb">
+        <div class="lbl">Text theek karo (1 line = 3 words)</div><textarea id="ta" rows="4" oninput="editText()"></textarea>
+        <div class="lbl">Naya caption jodo</div><input type="text" id="man" placeholder="Yahan likho"><button class="exp" style="margin-top:8px" onclick="addMan()">Jodo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    /* =================================================================
+       PRO HOME STORAGE & STATE
+    ================================================================== */
+    const FF_KEYS = {
+      API: "ff_pro_groq_key",
+      COOL: "ff_pro_cool_mode",
+      QUALITY: "ff_pro_export_quality",
+      DRAFTS: "ff_pro_drafts",
+      ASPECT: "ff_pro_aspect"
+    };
+
+    const FF_ASPECTS = [
+      { id: "9:16", w: 8, h: 13 },
+      { id: "16:9", w: 14, h: 8 },
+      { id: "1:1", w: 11, h: 11 },
+      { id: "4:5", w: 10, h: 12 }
+    ];
+
+    const FF_QUALITIES = ["720p 30fps", "1080p 30fps", "1080p 60fps", "4K 30fps"];
+    const FF_FILTERS = ["All", "Reels", "Captions", "Effects"];
+
+    const FF_DEFAULT_DRAFTS = [
+      { id: "d1", title: "Urban Cut — Viral Reel", category: "Reels", aspect: "9:16", duration: "0:24", updated: "12m ago" },
+      { id: "d2", title: "Hinglish Podcast Clip #08", category: "Captions", aspect: "9:16", duration: "0:48", updated: "2h ago" },
+      { id: "d3", title: "Monochrome Cinema Grade", category: "Effects", aspect: "16:9", duration: "1:15", updated: "Yesterday" },
+      { id: "d4", title: "Product Teaser Sequence", category: "Reels", aspect: "4:5", duration: "0:19", updated: "2d ago" }
+    ];
+
+    let ffPro = {
+      apiKey: "",
+      coolMode: false,
+      exportQuality: "1080p 60fps",
+      aspect: "9:16",
+      filter: "All",
+      drafts: []
+    };
+
+    let activeDraftId = null;
+    let proModalCb = null;
+
+    /* =================================================================
+       EXISTING EDITOR STATE & FUNCTIONS
+    ================================================================== */
+    const TXT = {
+      Hindi: "आज का दिन बहुत खास है मेरे दोस्त",
+      English: "Today is a really special day my friend",
+      Hinglish: "Aaj ka din bahut special hai yaar"
+    };
+    const EMO = ["🔥", "✨", "😍", "🎉"];
+    const FONTS = {
+      Sans: "system-ui",
+      Serif: "Georgia,serif",
+      Mono: "ui-monospace,monospace",
+      Script: "'Comic Sans MS',cursive",
+      Impact: "Impact,sans-serif"
+    };
+    const COLS = ["#ffffff", "#ffd24a", "#ff4f81", "#39ff14", "#00cfff", "#ff6a00", "#c471ed"];
+    const ANIM = ["Pop", "Slide Up", "Fade", "Zoom", "Bounce", "Flip", "Blur In", "Shake", "Spin", "Drop", "Glitch", "Wave"];
+    const STY = ["Neon", "Bold", "Retro", "Clean", "Fire", "Ice", "Gold", "Comic", "Mono", "Pastel"];
+    const FXB = [
+      ["Original", ""],
+      ["Vivid", "saturate(1.7)"],
+      ["Mono", "grayscale(1)"],
+      ["Sepia", "sepia(.9)"],
+      ["Warm", "sepia(.4) saturate(1.4)"],
+      ["Cool", "saturate(1.2) hue-rotate(160deg)"],
+      ["Noir", "grayscale(1) contrast(1.5)"],
+      ["Fade", "contrast(.8) brightness(1.2) saturate(.7)"],
+      ["Dream", "blur(.6px) brightness(1.1) saturate(1.3)"],
+      ["Pop", "contrast(1.3) saturate(1.5)"]
+    ];
+
+    const vid = $("vid");
+    let S = {
+      mode: "edit",
+      lang: "Hinglish",
+      style: "ios",
+      sel: "word",
+      lines: [],
+      act: -1,
+      play: true,
+      tpl: null,
+      picked: new Set(),
+      aud: null,
+      dur: 8,
+      t: 0,
+      tot: 0,
+      hasVid: false,
+      img: ""
+    };
+
+    let toastTimer = null;
+    function toast(t) {
+      const e = $("toast");
+      e.textContent = t;
+      e.style.opacity = 1;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { e.style.opacity = 0; }, 1700);
+    }
+
+    function show(id) {
+      document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === id));
+    }
+
+    function sheet(n) {
+      document.querySelectorAll(".sheet").forEach(s => s.classList.toggle("on", !!n && s.id === "sh-" + n));
+    }
+
+    function applyAspectToStage(aspectId) {
+      const stg = $("stage");
+      if (!stg) return;
+      const ratioMap = {
+        "9:16": { ar: "9 / 16", mh: "48vh" },
+        "16:9": { ar: "16 / 9", mh: "32vh" },
+        "1:1":  { ar: "1 / 1",  mh: "42vh" },
+        "4:5":  { ar: "4 / 5",  mh: "46vh" }
+      };
+      const cfg = ratioMap[aspectId] || ratioMap["9:16"];
+      stg.style.aspectRatio = cfg.ar;
+      stg.style.maxHeight = cfg.mh;
+    }
+
+    function goHome() {
+      sheet();
+      closeProDrawer();
+      closeDraftSheet();
+      show("home");
+      setNavTab("edit");
+    }
+
+    function openEd(m, sh) {
+      closeProDrawer();
+      closeDraftSheet();
+      S.mode = m;
+      applyAspectToStage(ffPro.aspect);
+      show("ed");
+      if (!S.lines.length) gen(true);
+      if (m === "reel" && !S.tpl) S.tpl = { a: 0, s: 0 };
+      render();
+      sheet(sh);
+    }
+
+    function mk(t) {
+      return { t, dx: 0, dy: 0, font: "Sans", b: false, hl: false, col: null };
+    }
+
+    function gen(q) {
+      const ws = ($("gt").value.trim() || TXT[S.lang]).split(/\s+/);
+      const L = [];
+      for (let i = 0; i < ws.length; i += 3) {
+        const ln = ws.slice(i, i + 3).map(mk);
+        if (S.style === "ios") ln[ln.length - 1].e = EMO[(i / 3) % 4];
+        L.push(ln);
+      }
+      S.lines = L;
+      S.picked.clear();
+      render();
+      syncTa();
+      if (!q) toast("Captions ban gaye");
+    }
+
+    function render() {
+      const c = $("caps");
+      c.className = (S.style === "ios" ? "ios" : "nor") + (S.mode === "reel" ? " reel" : "");
+      c.innerHTML = "";
+      let n = 0;
+      S.lines.forEach((ln, li) => {
+        const L = document.createElement("div");
+        L.className = "line";
+        ln.forEach((w, wi) => {
+          const id = li + "-" + wi;
+          const o = document.createElement("span");
+          o.className = "w" + (S.picked.has(id) ? " sel" : "");
+          o.dataset.id = id;
+          o.dataset.n = n++;
+          o.style.transform = `translate(${w.dx}px,${w.dy}px)`;
+          const i = document.createElement("i");
+          i.className = "in " + (S.tpl ? "s" + S.tpl.s : "");
+          i.textContent = w.t + (w.e && S.style === "ios" ? " " + w.e : "");
+          i.style.fontFamily = FONTS[w.font];
+          if (w.b) i.style.fontWeight = 900;
+          if (w.col) i.style.color = w.col;
+          if (w.hl) {
+            i.style.background = "#ffd24a";
+            i.style.color = "#111";
+            i.style.borderRadius = "6px";
+            i.style.padding = "0 5px";
+          }
+          o.appendChild(i);
+          L.appendChild(o);
+        });
+        c.appendChild(L);
+      });
+      S.tot = n;
+      S.act = -2;
+      mark();
+    }
+
+    function curT() {
+      return S.hasVid ? vid.currentTime : (S.aud ? S.aud.currentTime : S.t);
+    }
+
+    function mark() {
+      if (!S.tot) return;
+      const t = curT();
+      let a = Math.min(S.tot - 1, Math.floor(t / S.dur * S.tot));
+      if (t <= 0 && !S.play) a = -1;
+      if (a === S.act) return;
+      S.act = a;
+      document.querySelectorAll(".w").forEach(o => {
+        const n = +o.dataset.n;
+        o.classList.toggle("on", n === a);
+        o.classList.toggle("past", n < a);
+        const i = o.firstChild;
+        i.style.animation = "none";
+        if (n === a && S.tpl) {
+          void i.offsetWidth;
+          i.style.animation = `a${S.tpl.a} .6s both`;
+        }
+      });
+    }
+
+    const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+
+    setInterval(() => {
+      if (S.play && !S.hasVid && !S.aud) {
+        S.t += 0.1;
+        if (S.t >= S.dur) S.t = 0;
+      }
+      const t = curT();
+      $("seek").value = Math.min(1000, t / S.dur * 1000);
+      $("tm").textContent = fmt(t) + " / " + fmt(S.dur);
+      mark();
+    }, 100);
+
+    function togglePlay() {
+      S.play = !S.play;
+      $("play").textContent = S.play ? "⏸" : "⏯";
+      if (S.hasVid) S.play ? vid.play() : vid.pause();
+      if (S.aud) S.play ? S.aud.play() : S.aud.pause();
+    }
+
+    function seekTo(v) {
+      const t = v / 1000 * S.dur;
+      if (S.hasVid) vid.currentTime = t;
+      else if (S.aud) S.aud.currentTime = t;
+      else S.t = t;
+      S.act = -2;
+      mark();
+    }
+
+    function setVid(i) {
+      const f = i.files[0];
+      if (!f) return;
+      vid.src = URL.createObjectURL(f);
+      vid.style.display = "block";
+      $("bg").style.display = "none";
+      S.hasVid = true;
+      vid.loop = true;
+      vid.onloadedmetadata = () => { S.dur = vid.duration || 8; };
+      vid.play().catch(() => {});
+      S.play = true;
+      $("play").textContent = "⏸";
+      $("mi").textContent = "Video: " + f.name;
+    }
+
+    function setImg(i) {
+      const f = i.files[0];
+      if (!f) return;
+      if (S.hasVid) {
+        vid.pause();
+        S.hasVid = false;
+        vid.style.display = "none";
+      }
+      S.img = URL.createObjectURL(f);
+      const b = $("bg");
+      b.src = S.img;
+      b.style.display = "block";
+      $("mi").textContent = "Image: " + f.name;
+      fxCards();
+    }
+
+    function setAud(i) {
+      const f = i.files[0];
+      if (!f) return;
+      if (S.aud) S.aud.pause();
+      const a = new Audio(URL.createObjectURL(f));
+      a.loop = true;
+      a.onloadedmetadata = () => { S.dur = a.duration || 8; };
+      S.aud = a;
+      if (S.play) a.play().catch(() => {});
+      $("mi").textContent = "Audio: " + f.name;
+    }
+
+    let drag = null;
+    $("caps").addEventListener("pointerdown", e => {
+      const o = e.target.closest(".w");
+      if (!o) return;
+      const id = o.dataset.id, li = id.split("-")[0];
+      if (S.sel === "line") {
+        const ids = S.lines[li].map((_, j) => li + "-" + j);
+        const all = ids.every(x => S.picked.has(x));
+        if (!all && !S.picked.has(id)) S.picked.clear();
+        ids.forEach(x => all ? S.picked.delete(x) : S.picked.add(x));
+      } else if (!S.picked.has(id)) {
+        S.picked.clear();
+        S.picked.add(id);
+      }
+      document.querySelectorAll(".w").forEach(x => x.classList.toggle("sel", S.picked.has(x.dataset.id)));
+      $("selinfo").textContent = S.picked.size + " select hue. Drag karo, sirf ye hilenge.";
+      if (S.picked.has(id)) {
+        drag = { x: e.clientX, y: e.clientY };
+        $("caps").setPointerCapture(e.pointerId);
+      }
+    });
+
+    $("caps").addEventListener("pointermove", e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      S.picked.forEach(id => {
+        const [l, w] = id.split("-").map(Number);
+        const W = S.lines[l][w];
+        W.dx += dx;
+        W.dy += dy;
+        document.querySelector(`.w[data-id="${id}"]`).style.transform = `translate(${W.dx}px,${W.dy}px)`;
+      });
+    });
+
+    addEventListener("pointerup", () => { drag = null; });
+    addEventListener("pointercancel", () => { drag = null; });
+
+    function each(f) {
+      S.picked.forEach(id => {
+        const [l, w] = id.split("-").map(Number);
+        f(S.lines[l][w]);
+      });
+    }
+
+    function sty(k) {
+      if (!S.picked.size) return toast("Pehle word ya line select karo");
+      each(w => {
+        if (k === "b") w.b = !w.b;
+        if (k === "hl") w.hl = !w.hl;
+        if (k === "reset") { w.dx = 0; w.dy = 0; }
+      });
+      render();
+    }
+
+    function chips(id, arr, get, set) {
+      const e = $(id);
+      e.innerHTML = "";
+      arr.forEach(a => {
+        const b = document.createElement("button");
+        b.className = "chip" + (get(a) ? " on" : "");
+        b.textContent = a.label || a;
+        b.onclick = () => { set(a); chips(id, arr, get, set); };
+        e.appendChild(b);
+      });
+    }
+
+    chips("langs", ["Hindi", "English", "Hinglish"], a => S.lang === a, a => { S.lang = a; $("gt").value = TXT[a]; gen(); });
+    chips("styles", [{ label: "iOS style", v: "ios" }, { label: "Normal", v: "nor" }], a => S.style === a.v, a => { S.style = a.v; gen(); });
+    chips("selmode", [{ label: "Word", v: "word" }, { label: "Line", v: "line" }], a => S.sel === a.v, a => { S.sel = a.v; S.picked.clear(); render(); });
+    chips("fonts", Object.keys(FONTS), () => false, a => { if (!S.picked.size) return toast("Pehle word ya line select karo"); each(w => { w.font = a; }); render(); });
+
+    $("cols").innerHTML = COLS.map(c => `<button class="sw" style="background:${c}" data-c="${c}"></button>`).join("");
+    $("cols").onclick = e => {
+      const c = e.target.dataset.c;
+      if (!c) return;
+      if (!S.picked.size) return toast("Pehle word ya line select karo");
+      each(w => { w.col = c; });
+      render();
+    };
+
+    const T = [];
+    ANIM.forEach((a, i) => STY.forEach((s, j) => T.push({ a: i, s: j, n: a + " " + s })));
+    $("tcount").textContent = "(" + T.length + ")";
+    $("tgrid").innerHTML = T.map((t, k) => `<button class="card" data-k="${k}"><div class="s${t.s}" style="font-size:18px"><i class="in" style="display:inline-block;color:#fff;animation:a${t.a} 1.4s infinite">Aa</i></div><span>${t.n}</span></button>`).join("");
+    $("tgrid").onclick = e => {
+      const c = e.target.closest(".card");
+      if (!c) return;
+      const t = T[+c.dataset.k];
+      S.tpl = { a: t.a, s: t.s };
+      S.mode = "reel";
+      render();
+      document.querySelectorAll("#tgrid .card").forEach(x => x.classList.toggle("on", x === c));
+      toast("Laga: " + t.n);
+    };
+
+    const FX = [];
+    for (let h = 0; h < 12; h++) FXB.forEach(([n, f]) => FX.push({ n: n + (h ? " " + (h < 10 ? "0" : "") + h : ""), f: `${f} hue-rotate(${h * 30}deg)` }));
+    $("fcount").textContent = "(" + FX.length + ")";
+    function fxCards() {
+      $("fgrid").innerHTML = FX.map((f, k) => `<button class="card" data-k="${k}"><div class="pv${S.img ? " im" : ""}" style="filter:${f.f};${S.img ? `background-image:url(${S.img})` : ""}"></div><span>${f.n}</span></button>`).join("");
+    }
+    fxCards();
+
+    $("fgrid").onclick = e => {
+      const c = e.target.closest(".card");
+      if (!c) return;
+      const f = FX[+c.dataset.k];
+      $("mw").style.filter = f.f;
+      document.querySelectorAll("#fgrid .card").forEach(x => x.classList.toggle("on", x === c));
+      toast("Effect: " + f.n);
+    };
+
+    function syncTa() {
+      $("ta").value = S.lines.map(l => l.map(w => w.t).join(" ")).join("\n");
+    }
+
+    function editText() {
+      const ws = $("ta").value.split(/\s+/).filter(Boolean);
+      const L = [];
+      for (let i = 0; i < ws.length; i += 3) L.push(ws.slice(i, i + 3).map(mk));
+      S.lines = L;
+      S.picked.clear();
+      render();
+    }
+
+    function addMan() {
+      const v = $("man").value.trim();
+      if (!v) return;
+      v.split(/\s+/).forEach(t => {
+        const l = S.lines[S.lines.length - 1];
+        if (l && l.length < 3) l.push(mk(t));
+        else S.lines.push([mk(t)]);
+      });
+      $("man").value = "";
+      render();
+      syncTa();
+      toast("Caption jud gaya");
+    }
+
+    $("gt").value = TXT.Hinglish;
+
+    /* =================================================================
+       PRO HOME LOGIC (DRAWER, API KEY, COOL MODE, DRAFTS)
+    ================================================================== */
+    function initProHome() {
+      try {
+        ffPro.apiKey = localStorage.getItem(FF_KEYS.API) || "";
+        ffPro.coolMode = localStorage.getItem(FF_KEYS.COOL) === "true";
+        ffPro.exportQuality = localStorage.getItem(FF_KEYS.QUALITY) || "1080p 60fps";
+        ffPro.aspect = localStorage.getItem(FF_KEYS.ASPECT) || "9:16";
+        const rawDrafts = localStorage.getItem(FF_KEYS.DRAFTS);
+        ffPro.drafts = rawDrafts ? JSON.parse(rawDrafts) : [...FF_DEFAULT_DRAFTS];
+      } catch (e) {
+        ffPro.drafts = [...FF_DEFAULT_DRAFTS];
+      }
+
+      renderProAspects();
+      renderProQualities();
+      renderProFilters();
+      renderDrafts();
+      syncApiKeyUI();
+      applyCoolModeUI();
+      updateStorageUsage();
+    }
+
+    function persistDrafts() {
+      try {
+        localStorage.setItem(FF_KEYS.DRAFTS, JSON.stringify(ffPro.drafts));
+        updateStorageUsage();
+      } catch (e) {}
+    }
+
+    function updateStorageUsage() {
+      try {
+        let bytes = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          bytes += (k.length + (localStorage.getItem(k) || "").length) * 2;
+        }
+        const kb = Math.max(0.4, bytes / 1024).toFixed(1);
+        $("ffStorageUsage").textContent = `${kb} KB used`;
+      } catch (e) {}
+    }
+
+    function openProDrawer(focusKey = false) {
+      $("ffDrawerBackdrop").classList.add("on");
+      $("ffDrawerPanel").classList.add("on");
+      syncApiKeyUI();
+      updateStorageUsage();
+      if (focusKey) {
+        setTimeout(() => $("ffApiKeyInput").focus(), 220);
+      }
+    }
+
+    function closeProDrawer() {
+      $("ffDrawerBackdrop").classList.remove("on");
+      $("ffDrawerPanel").classList.remove("on");
+    }
+
+    function syncApiKeyUI() {
+      const ok = Boolean(ffPro.apiKey && ffPro.apiKey.trim());
+      $("ffApiKeyInput").value = ffPro.apiKey;
+      $("ffHeaderApiDot").style.background = ok ? "#22c55e" : "#71717a";
+      $("ffHeaderApiText").textContent = ok ? "API ON" : "API";
+      $("ffHeaderApiText").style.color = ok ? "#ffffff" : "#a1a1aa";
+
+      const badge = $("ffDrawerApiBadge");
+      badge.className = "ff-badge" + (ok ? " saved" : "");
+      $("ffDrawerApiDot").style.background = ok ? "#22c55e" : "#71717a";
+      $("ffDrawerApiText").textContent = ok ? "Saved" : "Not Set";
+    }
+
+    function toggleApiKeyVis() {
+      const inp = $("ffApiKeyInput");
+      const btn = $("ffToggleKeyBtn");
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.textContent = "Hide";
+      } else {
+        inp.type = "password";
+        btn.textContent = "Show";
+      }
+    }
+
+    function saveGroqKey() {
+      const val = $("ffApiKeyInput").value.trim();
+      if (!val) return toast("Groq API key enter karo");
+      ffPro.apiKey = val;
+      try { localStorage.setItem(FF_KEYS.API, val); } catch (e) {}
+      syncApiKeyUI();
+      updateStorageUsage();
+      toast("Groq Whisper API key save ho gayi");
+    }
+
+    function clearGroqKey() {
+      ffPro.apiKey = "";
+      try { localStorage.removeItem(FF_KEYS.API); } catch (e) {}
+      syncApiKeyUI();
+      updateStorageUsage();
+      toast("API key hata di gayi");
+    }
+
+    function toggleCoolMode() {
+      ffPro.coolMode = !ffPro.coolMode;
+      try { localStorage.setItem(FF_KEYS.COOL, String(ffPro.coolMode)); } catch (e) {}
+      applyCoolModeUI();
+      toast(ffPro.coolMode ? "Cool Mode ON" : "Cool Mode OFF");
+    }
+
+    function applyCoolModeUI() {
+      document.body.classList.toggle("cool-mode", ffPro.coolMode);
+      const sw = $("ffCoolSwitch");
+      sw.classList.toggle("on", ffPro.coolMode);
+      sw.setAttribute("aria-checked", String(ffPro.coolMode));
+    }
+
+    function renderProQualities() {
+      $("ffQualityGrid").innerHTML = FF_QUALITIES.map(q => {
+        const active = ffPro.exportQuality === q;
+        return `<button type="button" class="ff-qual-btn press${active ? " on" : ""}" onclick="selectExportQuality('${q}')">${q}</button>`;
+      }).join("");
+      $("ffQualityLabel").textContent = ffPro.exportQuality;
+      const resText = ffPro.exportQuality.split(" ")[0] || "1080p";
+      if ($("edResBadge")) $("edResBadge").textContent = resText;
+    }
+
+    function selectExportQuality(q) {
+      ffPro.exportQuality = q;
+      try { localStorage.setItem(FF_KEYS.QUALITY, q); } catch (e) {}
+      renderProQualities();
+      updateStorageUsage();
+      toast(`Default export: ${q}`);
+    }
+
+    function renderProAspects() {
+      $("ffAspectChips").innerHTML = FF_ASPECTS.map(a => {
+        const active = ffPro.aspect === a.id;
+        return `
+          <button type="button" class="ff-aspect-chip press${active ? " on" : ""}" onclick="selectProAspect('${a.id}')">
+            <span class="ff-aspect-box" style="width:${a.w}px;height:${a.h}px"></span>
+            <span>${a.id}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectProAspect(id) {
+      ffPro.aspect = id;
+      try { localStorage.setItem(FF_KEYS.ASPECT, id); } catch (e) {}
+      renderProAspects();
+      applyAspectToStage(id);
+      toast(`Aspect ratio: ${id}`);
+    }
+
+    function startProProject() {
+      const idx = ffPro.drafts.length + 1;
+      const newDraft = {
+        id: "d-" + Date.now(),
+        title: `Project #${idx}`,
+        category: ffPro.aspect === "9:16" ? "Reels" : "Captions",
+        aspect: ffPro.aspect,
+        duration: "0:00",
+        updated: "Just now"
+      };
+      ffPro.drafts.unshift(newDraft);
+      ffPro.filter = "All";
+      persistDrafts();
+      renderProFilters();
+      renderDrafts();
+      openEd("edit", "media");
+      toast(`${newDraft.title} (${ffPro.aspect}) khul gaya`);
+    }
+
+    function toggleDraftSearch() {
+      const wrap = $("ffSearchWrap");
+      const hidden = wrap.style.display === "none";
+      wrap.style.display = hidden ? "block" : "none";
+      if (hidden) {
+        $("ffSearchInput").focus();
+      } else {
+        $("ffSearchInput").value = "";
+        renderDrafts();
+      }
+    }
+
+    function renderProFilters() {
+      $("ffFilterPills").innerHTML = FF_FILTERS.map(f => {
+        const active = ffPro.filter === f;
+        return `<button type="button" class="ff-filter-pill press${active ? " on" : ""}" onclick="selectDraftFilter('${f}')">${f}</button>`;
+      }).join("");
+    }
+
+    function selectDraftFilter(f) {
+      ffPro.filter = f;
+      renderProFilters();
+      renderDrafts();
+    }
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderDrafts() {
+      const q = ($("ffSearchInput")?.value || "").trim().toLowerCase();
+      const rows = ffPro.drafts.filter(d => {
+        const matchCat = ffPro.filter === "All" || d.category === ffPro.filter;
+        const matchQ = !q || d.title.toLowerCase().includes(q) || d.aspect.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      $("ffDraftCount").textContent = rows.length;
+      const list = $("ffDraftList");
+      const empty = $("ffEmptyState");
+
+      if (!rows.length) {
+        list.innerHTML = "";
+        empty.style.display = "block";
+        return;
+      }
+
+      empty.style.display = "none";
+      list.innerHTML = rows.map(d => `
+        <article class="ff-draft-card">
+          <button type="button" class="ff-draft-open" onclick="openDraftById('${escHtml(d.id)}')">
+            <div class="ff-draft-thumb">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2">
+                <polygon points="9 7 17 12 9 17 9 7" />
+              </svg>
+              <span class="ff-thumb-aspect">${escHtml(d.aspect)}</span>
+              <span class="ff-thumb-dur">${escHtml(d.duration)}</span>
+            </div>
+            <div class="ff-draft-meta">
+              <div class="ff-draft-name">${escHtml(d.title)}</div>
+              <div class="ff-draft-sub">
+                <span>${escHtml(d.category)}</span>
+                <span>•</span>
+                <span>${escHtml(d.updated)}</span>
+              </div>
+            </div>
+          </button>
+          <button type="button" class="ff-draft-more press" aria-label="Draft options" onclick="openDraftSheet('${escHtml(d.id)}')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5" r="1.8" />
+              <circle cx="12" cy="12" r="1.8" />
+              <circle cx="12" cy="19" r="1.8" />
+            </svg>
+          </button>
+        </article>
+      `).join("");
+    }
+
+    function openDraftById(id) {
+      const d = ffPro.drafts.find(x => x.id === id);
+      if (!d) return;
+      ffPro.aspect = d.aspect || "9:16";
+      try { localStorage.setItem(FF_KEYS.ASPECT, ffPro.aspect); } catch (e) {}
+      renderProAspects();
+      openEd(d.category === "Reels" ? "reel" : "edit", d.category === "Captions" ? "cap" : null);
+      toast(`Opened: ${d.title}`);
+    }
+
+    function openDraftSheet(id) {
+      const d = ffPro.drafts.find(x => x.id === id);
+      if (!d) return;
+      activeDraftId = id;
+      $("ffSheetTitle").textContent = d.title;
+      $("ffSheetMeta").textContent = `${d.aspect} • ${d.duration} • ${d.updated}`;
+      $("ffSheetBackdrop").classList.add("on");
+      $("ffSheetPanel").classList.add("on");
+    }
+
+    function closeDraftSheet() {
+      $("ffSheetBackdrop").classList.remove("on");
+      $("ffSheetPanel").classList.remove("on");
+    }
+
+    function openSelectedDraftInEditor() {
+      const id = activeDraftId;
+      closeDraftSheet();
+      if (id) openDraftById(id);
+    }
+
+    function renameSelectedDraft() {
+      const d = ffPro.drafts.find(x => x.id === activeDraftId);
+      closeDraftSheet();
+      if (!d) return;
+      openProModal({
+        title: "Rename Draft",
+        desc: "Draft ka naya naam likho.",
+        showInput: true,
+        value: d.title,
+        btnText: "Save",
+        onConfirm: val => {
+          if (!val) return toast("Naam khali nahi ho sakta");
+          d.title = val;
+          d.updated = "Just now";
+          persistDrafts();
+          renderDrafts();
+          closeProModal();
+          toast("Draft rename ho gaya");
+        }
+      });
+    }
+
+    function duplicateSelectedDraft() {
+      const idx = ffPro.drafts.findIndex(x => x.id === activeDraftId);
+      closeDraftSheet();
+      if (idx === -1) return;
+      const orig = ffPro.drafts[idx];
+      ffPro.drafts.splice(idx + 1, 0, {
+        ...orig,
+        id: "d-" + Date.now(),
+        title: orig.title + " (Copy)",
+        updated: "Just now"
+      });
+      persistDrafts();
+      renderDrafts();
+      toast("Draft duplicate ho gaya");
+    }
+
+    function deleteSelectedDraft() {
+      const d = ffPro.drafts.find(x => x.id === activeDraftId);
+      closeDraftSheet();
+      if (!d) return;
+      openProModal({
+        title: "Delete Draft?",
+        desc: `"${d.title}" hamesha ke liye hat jayega.`,
+        showInput: false,
+        btnText: "Delete",
+        onConfirm: () => {
+          ffPro.drafts = ffPro.drafts.filter(x => x.id !== d.id);
+          persistDrafts();
+          renderDrafts();
+          closeProModal();
+          toast("Draft delete ho gaya");
+        }
+      });
+    }
+
+    function openCreateDraftModal() {
+      openProModal({
+        title: "New Quick Draft",
+        desc: `${ffPro.aspect} aspect ratio mein naya draft banao.`,
+        showInput: true,
+        value: "",
+        btnText: "Create",
+        onConfirm: val => {
+          const title = val || `Draft #${ffPro.drafts.length + 1}`;
+          ffPro.drafts.unshift({
+            id: "d-" + Date.now(),
+            title,
+            category: "Reels",
+            aspect: ffPro.aspect,
+            duration: "0:00",
+            updated: "Just now"
+          });
+          ffPro.filter = "All";
+          persistDrafts();
+          renderProFilters();
+          renderDrafts();
+          closeProModal();
+          toast(`Created ${title}`);
+        }
+      });
+    }
+
+    function openProModal({ title, desc, showInput, value, btnText, onConfirm }) {
+      $("ffModalTitle").textContent = title;
+      $("ffModalDesc").textContent = desc;
+      const inp = $("ffModalInput");
+      if (showInput) {
+        inp.style.display = "block";
+        inp.value = value || "";
+        setTimeout(() => inp.focus(), 60);
+      } else {
+        inp.style.display = "none";
+      }
+      const cBtn = $("ffModalConfirmBtn");
+      cBtn.textContent = btnText || "Confirm";
+      proModalCb = onConfirm;
+      cBtn.onclick = () => {
+        if (proModalCb) proModalCb(inp.value.trim());
+      };
+      $("ffModalWrap").classList.add("on");
+    }
+
+    function closeProModal() {
+      $("ffModalWrap").classList.remove("on");
+      proModalCb = null;
+    }
+
+    function setNavTab(tab) {
+      document.querySelectorAll(".ff-nav-btn").forEach(btn => {
+        btn.classList.toggle("on", btn.dataset.nav === tab);
+      });
+    }
+
+    function handleBottomNav(tab) {
+      setNavTab(tab);
+      if (tab === "edit") {
+        $("home").scrollTo({ top: 0, behavior: "smooth" });
+      } else if (tab === "projects") {
+        $("ffDraftsSection").scrollIntoView({ behavior: "smooth" });
+      } else if (tab === "templates") {
+        openEd("reel", "tpl");
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", initProHome);
+  </script>
+</body>
+</html>
