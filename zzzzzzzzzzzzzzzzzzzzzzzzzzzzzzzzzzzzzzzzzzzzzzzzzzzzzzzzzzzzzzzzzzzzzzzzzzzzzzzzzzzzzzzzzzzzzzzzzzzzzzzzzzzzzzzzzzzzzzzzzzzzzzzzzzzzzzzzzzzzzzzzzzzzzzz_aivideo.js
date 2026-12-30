@@ -1,6 +1,8 @@
 (function(){
 if(window.FFAI)return;window.FFAI=1;
 var MODEL="openai/gpt-oss-120b";
+var WURL="https://frameflow-img.rajvdkktj.workers.dev/";
+var MAXIMG=12;
 var ANIM=["zoomin","zoomout","left","right","up","float"],LOOK=["none","warm","cool","dark"];
 var W=540,H=960,words=[],lines=[],scenes=[],photos=[],au=null,url=null,raf=0,busy=false;
 
@@ -13,22 +15,26 @@ var box=el("div","position:fixed;inset:0;z-index:9001;background:#0e0c0a;color:#
 var close=el("button",BTN+"background:#2a251d;color:#fff","✕ Band karo");
 var l1=el("div","margin-top:8px","1. Audio ya video chuno (3 minute tak)");
 var file=el("input",IN);file.type="file";file.accept="audio/*,video/*";
-var l2=el("div","","2. Apni photos (abhi optional)");
+var l2=el("div","","2. Apni photos (khali chhodo to AI banayega)");
 var pics=el("input",IN);pics.type="file";pics.accept="image/*";pics.multiple=true;
 var idea=el("textarea",IN);idea.rows=2;idea.placeholder="Kaisa video chahiye? (optional)";
 var lang=el("select",IN);["Hinglish","Hindi","English"].forEach(function(x){lang.appendChild(el("option","",x))});
 var key=el("input",IN);key.type="password";key.placeholder="Groq key (gsk_...)";
+var pw=el("input",IN);pw.type="password";pw.placeholder="Image password (Cloudflare wala PASS)";
 var go=el("button",BTN+"background:#e6c58a;color:#111","AI Video Banao");
 var msg=el("div","font-size:13px;color:#e6c58a;margin:8px 0");
 var cv=el("canvas","display:none;width:100%;max-width:320px;margin:0 auto;border-radius:16px");cv.width=W;cv.height=H;
 var play=el("button",BTN+"background:#2a251d;color:#fff;display:none","▶ Play / Pause");
-[close,l1,file,l2,pics,idea,lang,key,go,msg,cv,play].forEach(function(e){box.appendChild(e)});
+[close,l1,file,l2,pics,idea,lang,key,pw,go,msg,cv,play].forEach(function(e){box.appendChild(e)});
 document.body.appendChild(fab);document.body.appendChild(box);
 var g=cv.getContext("2d");
 
 function say(t){msg.textContent=t}
 function stop(){if(au)au.pause();cancelAnimationFrame(raf)}
-fab.onclick=function(){box.style.display="block";try{if(!key.value)key.value=localStorage.getItem("ff_groq")||""}catch(e){}};
+fab.onclick=function(){box.style.display="block";try{
+ if(!key.value)key.value=localStorage.getItem("ff_groq")||"";
+ if(!pw.value)pw.value=localStorage.getItem("ff_imgpass")||"";
+}catch(e){}};
 close.onclick=function(){stop();box.style.display="none"};
 
 pics.onchange=function(){
@@ -93,12 +99,13 @@ function makeLines(){
  });
  if(cur.length)lines.push({ws:cur,s:cur[0].s});
 }
+function lineText(l){return l.ws.map(function(w){return w.w}).join(" ")}
 
 /* AI scene plan */
 async function plan(k){
- var text=lines.map(function(l,i){return i+" ["+l.s.toFixed(1)+"s] "+l.ws.map(function(w){return w.w}).join(" ")}).join("\n");
+ var text=lines.map(function(l,i){return i+" ["+l.s.toFixed(1)+"s] "+lineText(l)}).join("\n");
  var ask="You are a video editor. Split these caption lines into scenes of about 3 to 6 seconds. User wish: "+(idea.value||"none")+
- ". Reply only JSON: {\"scenes\":[{\"line\":<first line number>,\"image\":\"short English image description\",\"anim\":one of "+ANIM.join("|")+",\"look\":one of "+LOOK.join("|")+"}]}\n"+text;
+ ". For each scene describe in English a concrete picture that matches the meaning. Reply only JSON: {\"scenes\":[{\"line\":<first line number>,\"image\":\"picture description\",\"anim\":one of "+ANIM.join("|")+",\"look\":one of "+LOOK.join("|")+"}]}\n"+text;
  var r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",
   headers:{Authorization:"Bearer "+k,"Content-Type":"application/json"},
   body:JSON.stringify({model:MODEL,reasoning_effort:"low",response_format:{type:"json_object"},messages:[{role:"user",content:ask}]})});
@@ -113,8 +120,35 @@ function fallback(){
 }
 function setScenes(a){
  scenes=(a||[]).filter(function(x){return lines[x.line]}).sort(function(a,b){return a.line-b.line})
- .map(function(x,i){return{s:i?lines[x.line].s:0,image:String(x.image||""),anim:x.anim,look:x.look}});
+ .map(function(x,i){return{s:i?lines[x.line].s:0,image:String(x.image||""),text:lineText(lines[x.line]),anim:x.anim,look:x.look,img:null}});
  return scenes.length;
+}
+
+/* AI images */
+async function oneImage(pass,prompt){
+ var r=await fetch(WURL,{method:"POST",headers:{"Content-Type":"application/json","x-pass":pass},body:JSON.stringify({prompt:prompt})});
+ if(r.status===401)throw new Error("Image password galat hai.");
+ if(!r.ok)throw new Error((await r.text()).slice(0,150));
+ var im=new Image(),u=URL.createObjectURL(await r.blob());
+ await new Promise(function(ok,no){im.onload=ok;im.onerror=function(){no(new Error("Image khul nahi payi"))};im.src=u});
+ return im;
+}
+async function makeImages(pass){
+ var step=Math.ceil(scenes.length/MAXIMG),total=Math.ceil(scenes.length/step),done=0,fail="",last=null;
+ for(var i=0;i<scenes.length;i++){
+  var sc=scenes[i];
+  if(i%step===0){
+   say("Image "+(++done)+"/"+total+" ban rahi hai...");
+   try{
+    last=await oneImage(pass,(sc.image||sc.text)+". "+(idea.value||"")+" cinematic photo, subject in center, no text");
+   }catch(e){
+    if(/password/.test(e.message))throw e;
+    fail=e.message;
+   }
+  }
+  sc.img=last;
+ }
+ return fail;
 }
 
 /* preview */
@@ -138,7 +172,7 @@ function draw(){
  g.globalAlpha=1;g.fillStyle="#000";g.fillRect(0,0,W,H);
  g.globalAlpha=Math.min(1,(t-sc.s)/.35+.15);
  g.save();g.translate(W/2+dx,H/2+dy);g.scale(z,z);
- var im=photos.length?photos[i%photos.length]:null;
+ var im=photos.length?photos[i%photos.length]:sc.img;
  if(im&&im.complete&&im.naturalWidth){
   var f=Math.max(W/im.naturalWidth,H/im.naturalHeight),iw=im.naturalWidth*f,ih=im.naturalHeight*f;
   g.drawImage(im,-iw/2,-ih/2,iw,ih);
@@ -146,10 +180,6 @@ function draw(){
   var gr=g.createLinearGradient(-W/2,-H/2,W/2,H/2);
   gr.addColorStop(0,"hsl("+(i*67%360)+",45%,30%)");gr.addColorStop(1,"#0e0c0a");
   g.fillStyle=gr;g.fillRect(-W/2,-H/2,W,H);
-  g.fillStyle="#fff";g.font="22px sans-serif";g.textAlign="center";
-  wrap(sc.image.split(" ").map(function(w){return{w:w}}),W-120).rows.forEach(function(r,n){
-   g.fillText(r.map(function(x){return x.o.w}).join(" "),0,-120+n*30);
-  });
  }
  g.restore();g.globalAlpha=1;
  var tint={warm:"rgba(255,140,40,.18)",cool:"rgba(40,120,255,.18)",dark:"rgba(0,0,0,.35)"}[sc.look];
@@ -173,12 +203,13 @@ play.onclick=function(){
 
 go.onclick=async function(){
  if(busy)return;
- var f=file.files[0],k=key.value.trim();
+ var f=file.files[0],k=key.value.trim(),pass=pw.value.trim();
  if(!f)return say("Pehle audio ya video chuno.");
  if(!k)return say("Groq key daalo.");
+ if(!photos.length&&!pass)return say("Image password daalo, ya apni photos chuno.");
  busy=true;stop();cv.style.display=play.style.display="none";
  try{
-  try{localStorage.setItem("ff_groq",k)}catch(e){}
+  try{localStorage.setItem("ff_groq",k);if(pass)localStorage.setItem("ff_imgpass",pass)}catch(e){}
   say("Awaaz nikal rahi hai...");
   var p=await pcmOf(f);
   say("Captions ban rahe hain...");
@@ -189,6 +220,10 @@ go.onclick=async function(){
   var note="";
   try{if(!setScenes(await plan(k)))throw new Error("khali")}
   catch(e){setScenes(fallback());note=" (AI plan nahi mila: "+e.message+", simple plan laga diya)"}
+  if(!photos.length){
+   var fail=await makeImages(pass);
+   if(fail)note+=" (Kuch image nahi bani: "+fail+")";
+  }
   if(url)URL.revokeObjectURL(url);
   url=URL.createObjectURL(f);au=new Audio(url);
   au.onloadeddata=draw;
